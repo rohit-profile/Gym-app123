@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block bg %}cardio{% endblock %}
+{% load static %}
+{% block title %}QR scanner{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Member QR scanner</h1><p class="muted">Scan a member's personal QR. You confirm before anything is recorded.</p></div></div>
+<section class="glass scanner">
+  <div class="viewport"><video id="video" playsinline muted></video><div class="reticle"></div></div>
+  <canvas id="frame" hidden></canvas>
+  <p id="scan-status" class="muted" role="status">Camera is off.</p>
+  <div class="btn-row center"><button type="button" class="btn btn-gold" id="start">{% icon "scan" %} Start camera</button>
+    <label class="btn">Scan from photo<input type="file" id="photo" accept="image/*" capture="environment" hidden></label></div>
+  <p class="muted"><small>Live camera needs HTTPS (or this computer's localhost). A USB QR scanner or your phone's camera app also works while you are signed in.</small></p>
+</section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/vendor/jsQR.js' %}"></script><script src="{% static 'js/attendance.js' %}"></script>{% endblock %}

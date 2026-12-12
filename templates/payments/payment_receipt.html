@@ -1,0 +1,20 @@
+{% extends portal|yesno:"public_base.html,base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}">{% endblock %}
+{% block content %}
+<article class="receipt">
+  <header>{% if gym.logo %}<img src="{{ gym.logo.url }}" alt="">{% endif %}<h2>{{ gym.title }}</h2><p>{{ gym.address|linebreaksbr }}</p><p>{{ gym.phone }}</p></header>
+  <h3>Payment receipt {% if payment.is_void %}(VOID){% endif %}</h3>
+  <dl class="pairs">
+    <dt>Receipt no.</dt><dd>{{ payment.receipt_number }}</dd><dt>Date</dt><dd>{{ payment.paid_on|date:"d M Y" }}</dd>
+    <dt>Member</dt><dd>{{ payment.member.full_name }} ({{ payment.member.member_id }})</dd><dt>Invoice</dt><dd>{{ payment.invoice.invoice_number }}</dd>
+    <dt>Method</dt><dd>{{ payment.get_method_display }}</dd><dt>Transaction ID</dt><dd>{{ payment.transaction_id|default:"-" }}</dd>
+    <dt>Amount received</dt><dd class="big">{{ payment.amount|inr }}</dd><dt>Balance pending</dt><dd>{{ payment.invoice.pending_amount|inr }}</dd>
+  </dl>
+  <footer>{{ gym.footer_text }}</footer>
+</article>
+<div class="btn-row center"><button type="button" class="btn btn-gold" data-print>{% icon "print" %} Print receipt</button><a class="btn" href="?format=pdf">{% icon "download" %} Download PDF</a>
+  <a class="btn" href="{% if portal %}{% url 'member_portal' %}{% else %}{% url 'payments' %}{% endif %}">Back</a></div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block bg %}members{% endblock %}
+{% load static %}
+{% block title %}Members{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Members</h1><div class="btn-row">
+  {% if can.members_export %}{% url 'member_export' as base %}{% include "components/export_buttons.html" %}{% endif %}
+  {% if can.members_edit %}<a class="btn btn-gold" href="{% url 'member_add' %}">{% icon "plus" %} Add member</a>{% endif %}
+</div></div>
+<form class="glass filters" method="get">
+  <input name="q" value="{{ request.GET.q }}" placeholder="Name, member ID, mobile or email">
+  <select name="state"><option value="">All statuses</option>
+    <option value="active" {% if request.GET.state == 'active' %}selected{% endif %}>Active</option>
+    <option value="expired" {% if request.GET.state == 'expired' %}selected{% endif %}>Expired</option>
+    <option value="inactive" {% if request.GET.state == 'inactive' %}selected{% endif %}>Inactive</option></select>
+  <select name="plan"><option value="">All plans</option>{% for plan in plans %}<option value="{{ plan.pk }}" {% if request.GET.plan == plan.pk|stringformat:"s" %}selected{% endif %}>{{ plan.name }}</option>{% endfor %}</select>
+  <select name="gender"><option value="">Any gender</option><option value="male" {% if request.GET.gender == 'male' %}selected{% endif %}>Male</option><option value="female" {% if request.GET.gender == 'female' %}selected{% endif %}>Female</option><option value="other" {% if request.GET.gender == 'other' %}selected{% endif %}>Other</option></select>
+  <button class="btn">{% icon "search" %} Filter</button>
+</form>
+<div class="glass table-wrap"><table class="cards-sm">
+  <thead><tr><th>Member</th><th>Mobile</th><th>Plan</th><th>Expiry</th><th>Membership</th><th>Payment</th><th></th></tr></thead>
+  <tbody>
+  {% for m in page %}{% with sub=m.current_subscription %}
+    <tr>
+      <td data-label="Member"><a class="person" href="{% url 'member_detail' m.pk %}">
+        {% if m.photo %}<img src="{{ m.photo.url }}" alt="">{% else %}<span class="avatar">{{ m.full_name|slice:":1"|upper }}</span>{% endif %}
+        <span>{{ m.full_name }}<small>{{ m.member_id }}</small></span></a></td>
+      <td data-label="Mobile">{{ m.mobile }}</td>
+      <td data-label="Plan">{{ sub.plan_name|default:"-" }}</td>
+      <td data-label="Expiry">{{ m.expiry_date|date:"d M Y"|default:"-" }}</td>
+      <td data-label="Membership">{% badge m.membership_status %}</td>
+      <td data-label="Payment">{% badge m.payment_status %}</td>
+      <td><a class="btn btn-sm" href="{% url 'member_detail' m.pk %}">View</a></td>
+    </tr>
+  {% endwith %}{% empty %}<tr><td colspan="7" class="empty">No members match.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

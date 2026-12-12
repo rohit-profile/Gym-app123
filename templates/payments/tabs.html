@@ -1,0 +1,5 @@
+<nav class="tabs">
+  <a href="{% url 'payments' %}" {% if request.path == '/payments/' %}class="on"{% endif %}>All payments</a>
+  <a href="{% url 'fees_paid' %}" {% if request.path == '/payments/paid/' %}class="on"{% endif %}>Fees paid</a>
+  <a href="{% url 'fees_pending' %}" {% if request.path == '/payments/pending/' %}class="on"{% endif %}>Fees pending</a>
+</nav>

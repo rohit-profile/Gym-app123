@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block bg %}members{% endblock %}
+{% load static %}
+{% block title %}Delete member{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+{% block content %}
+<section class="glass narrow">
+  <h1>Delete {{ member.full_name }}?</h1>
+  <p>{{ member.member_id }} will be removed from member lists, their portal login and QR code stop working, and queued messages are dropped.</p>
+  <p class="muted">Invoices, payments and attendance stay in your financial records.</p>
+  <form method="post">{% csrf_token %}<div class="btn-row"><button class="btn btn-danger">Yes, delete member</button><a class="btn" href="{% url 'member_detail' member.pk %}">Keep member</a></div></form>
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+.login-card{padding:28px 24px;text-align:center}
+.login-card form{display:grid;gap:14px;text-align:left}
+.login-card .form-grid{grid-template-columns:1fr;margin:0}
+.login-card h1{letter-spacing:.06em}

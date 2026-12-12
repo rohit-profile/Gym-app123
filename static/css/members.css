@@ -1,0 +1,3 @@
+.person{display:flex;align-items:center;gap:11px;color:var(--ink);text-align:left}
+.person img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.person small{display:block;color:var(--muted)}

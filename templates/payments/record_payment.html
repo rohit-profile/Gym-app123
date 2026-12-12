@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Record payment{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Record payment</h1></div>
+<section class="glass narrow"><p class="muted">Only record money you have actually received.</p>
+  <form method="post" data-once>{% csrf_token %}{% include "components/fields.html" %}<div class="btn-row"><button class="btn btn-gold">Save payment</button><a class="btn" href="{% url 'payments' %}">Cancel</a></div></form></section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/payments.js' %}"></script>{% endblock %}

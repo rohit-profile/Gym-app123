@@ -1,0 +1,35 @@
+# Web + Celery worker + Celery Beat + Redis. Put your settings in .env first.
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DJANGO_DEBUG: "0"
+    REDIS_URL: redis://redis:6379/0
+    SQLITE_PATH: /data/db.sqlite3
+  volumes:
+    - data:/data
+    - media:/app/media
+    - ./credentials:/app/credentials:ro
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis:/data]
+    restart: unless-stopped
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py setup_gym && gunicorn config.wsgi -b 0.0.0.0:8000 --workers 3"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [redis]
+  worker:
+    <<: *app
+    command: celery -A config worker -l info --concurrency 2
+    depends_on: [web, redis]
+  beat:
+    <<: *app
+    command: celery -A config beat -l info -s /data/celerybeat-schedule
+    depends_on: [web, redis]
+
+volumes: {data: {}, media: {}, redis: {}}

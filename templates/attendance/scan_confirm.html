@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block bg %}cardio{% endblock %}
+{% load static %}
+{% block title %}Confirm attendance{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<section class="glass narrow center confirm">
+  {% if not member %}<h1>Invalid QR code</h1><p class="alert alert-error">This code is not recognised. It may have been replaced.</p>
+  {% else %}
+    {% if member.photo %}<img class="confirm-photo" src="{{ member.photo.url }}" alt="">{% else %}<span class="avatar confirm-photo">{{ member.full_name|slice:":1"|upper }}</span>{% endif %}
+    <h1>{{ member.full_name }}</h1><p class="muted">{{ member.member_id }} · {{ sub.plan_name|default:"No plan" }} · expires {{ member.expiry_date|date:"d M Y"|default:"-" }}</p>
+    <p>{% badge member.membership_status %}</p>
+    <form method="post" action="{% url 'scan_confirm' token %}" data-once>{% csrf_token %}
+      {% if visit %}<p>Checked in at {{ visit.check_in|date:"h:i A" }}</p><button class="btn btn-gold btn-xl" name="action" value="checkout">CHECK OUT</button>
+      {% elif problem %}<p class="alert alert-error">{{ problem }}</p>
+      {% else %}<button class="btn btn-neon btn-xl" name="action" value="checkin">CHECK IN</button>{% endif %}
+    </form>
+  {% endif %}
+  <p><a href="{% url 'scanner' %}">Scan another</a></p>
+</section>
+{% endblock %}

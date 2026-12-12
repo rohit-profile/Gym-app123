@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block bg %}cardio{% endblock %}
+{% load static %}
+{% block title %}Edit attendance{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ visit.attendance_id }}</h1><p class="muted">{{ visit.member.full_name }}</p></div>
+<section class="glass narrow"><form method="post">{% csrf_token %}{% include "components/fields.html" %}<div class="btn-row"><button class="btn btn-gold">Save</button><a class="btn" href="{% url 'attendance' %}">Cancel</a></div></form></section>
+{% endblock %}

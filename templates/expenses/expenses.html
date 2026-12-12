@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Expenses{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/expenses.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Expenses</h1><div class="btn-row">{% url 'expense_report' as base %}{% include "components/export_buttons.html" %}</div></div>
+<div class="stat-grid"><div class="stat red"><span>Total expenses</span><b>{{ summary.total_expenses|inr }}</b></div><div class="stat orange"><span>This month</span><b>{{ summary.monthly_expenses|inr }}</b></div><div class="stat gold"><span>Total revenue</span><b>{{ summary.total_revenue|inr }}</b></div><div class="stat"><span>Pending revenue</span><b>{{ summary.pending_revenue|inr }}</b></div><div class="stat green"><span>Net profit</span><b>{{ summary.net_profit|inr }}</b></div></div>
+<section class="glass"><h3>{% if editing %}Edit {{ editing.expense_id }}{% else %}Add expense{% endif %}</h3>
+  <form method="post" data-once>{% csrf_token %}{% include "components/fields.html" %}<div class="btn-row"><button class="btn btn-gold">Save expense</button>{% if editing %}<a class="btn" href="{% url 'expenses' %}">Cancel</a>{% endif %}</div></form></section>
+<form class="glass filters" action="{% url 'expenses' %}"><input name="q" value="{{ request.GET.q }}" placeholder="Search expenses"><select name="category"><option value="">All categories</option>{% for key, label in categories %}<option value="{{ key }}" {% if request.GET.category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label>From <input type="date" name="from" value="{{ request.GET.from }}"></label><label>To <input type="date" name="to" value="{{ request.GET.to }}"></label><button class="btn">Filter</button><span>Filtered total: <b>{{ filtered_total|inr }}</b></span></form>
+<div class="glass table-wrap"><table class="cards-sm"><thead><tr><th>ID</th><th>Date</th><th>Name</th><th>Category</th><th>Method</th><th>Amount</th><th></th></tr></thead><tbody>
+  {% for e in page %}<tr><td data-label="ID">{{ e.expense_id }}</td><td data-label="Date">{{ e.payment_date|date:"d M Y" }}</td><td data-label="Name">{{ e.name }}<small class="muted"> {{ e.description|truncatechars:60 }}</small></td><td data-label="Category">{{ e.get_category_display }}</td><td data-label="Method">{{ e.get_method_display }}</td><td data-label="Amount">{{ e.amount|inr }}</td>
+    <td class="actions"><a class="btn btn-sm" href="{% url 'expense_edit' e.pk %}">Edit</a><form method="post" action="{% url 'expense_delete' e.pk %}" data-confirm="Delete {{ e.name }}?">{% csrf_token %}<button class="btn btn-sm btn-danger">Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">No expenses recorded.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

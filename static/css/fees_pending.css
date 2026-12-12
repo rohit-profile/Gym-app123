@@ -1,0 +1,5 @@
+.total-pill.due{border-color:var(--red);color:var(--red)}
+.legend{display:flex;gap:8px;flex-wrap:wrap}
+tr.row-pending td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+tr.row-due_soon td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+tr.row-expired td:first-child{box-shadow:inset 3px 0 0 var(--grey)}

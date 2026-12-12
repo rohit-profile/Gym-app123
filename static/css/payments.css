@@ -1,0 +1,10 @@
+.collection{display:flex;flex-wrap:wrap;gap:20px}
+.collection form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.collection label{display:flex;align-items:center;gap:8px}.collection input{width:auto}
+.receipt{background:#fffdf8;color:#1d1a14;border-radius:14px;max-width:440px;margin:0 auto 16px;padding:26px;border-top:5px solid #b8912f}
+.receipt header{text-align:center}.receipt header img{max-height:60px}.receipt header p{margin:0;color:#6a6354;font-size:.84rem}
+.receipt h2{font-family:Marcellus,serif;font-weight:400}
+.receipt h3{text-align:center;border-block:1px dashed #c9bd98;padding:7px 0;margin:14px 0}
+.receipt .pairs dt{color:#6a6354}.receipt .big{font-size:1.35rem}
+.receipt footer{text-align:center;margin-top:18px;color:#6a6354;font-size:.82rem}
+@media print{.receipt{border:1px solid #bbb;max-width:100mm}}

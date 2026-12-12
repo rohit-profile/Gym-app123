@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en-IN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice {{ invoice.invoice_number }}</title><link rel="stylesheet" href="{% static 'css/invoice_print.css' %}"></head>
+<body class="theme-{{ theme }}">
+<div class="toolbar no-print"><button type="button" id="print">Print</button><a href="?format=pdf&template={{ theme }}">Download PDF</a>{% if portal %}<a href="{% url 'member_portal' %}">Back</a>{% endif %}</div>
+<main class="sheet">
+  {% if invoice.status == "cancelled" %}<div class="watermark">CANCELLED</div>{% endif %}
+  <header class="head">
+    <div class="from">{% if gym.logo %}<img src="{{ gym.logo.url }}" alt="">{% endif %}<h1>{{ gym.title }}</h1>
+      <p>{{ gym.address|linebreaksbr }}</p><p>{{ gym.phone }}{% if gym.phone and gym.email %} · {% endif %}{{ gym.email }}</p>{% if gym.gstin %}<p>GSTIN: {{ gym.gstin }}</p>{% endif %}</div>
+    <div class="meta"><h2>{% if invoice.gst_amount %}TAX INVOICE{% else %}INVOICE{% endif %}</h2>
+      <p>Invoice no.: <b>{{ invoice.invoice_number }}</b></p><p>Date: {{ invoice.issued_at|date:"d M Y" }}</p><p>Time: {{ invoice.issued_at|date:"h:i A" }}</p>
+      <p>Subscription ID: {{ sub.subscription_id }}</p><p>Receipt no.: {% for p in invoice.active_payments %}{{ p.receipt_number }}{% if not forloop.last %}, {% endif %}{% empty %}Not yet paid{% endfor %}</p></div>
+  </header>
+  <section><h3>Member details</h3><div class="pairs">
+    <p><span>Name</span>{{ member.full_name }}</p><p><span>Member ID</span>{{ member.member_id }}</p><p><span>Mobile</span>{{ member.mobile }}</p><p><span>Email</span>{{ member.email|default:"-" }}</p>
+    <p><span>Address</span>{{ member.address|default:"-" }}</p>{% if member.age %}<p><span>Age</span>{{ member.age }}</p>{% endif %}{% if member.gender %}<p><span>Gender</span>{{ member.get_gender_display }}</p>{% endif %}</div></section>
+  <section><h3>Subscription details</h3><div class="pairs">
+    <p><span>Plan</span>{{ sub.plan_name }}</p><p><span>Type</span>{{ sub.membership_type }}</p><p><span>Billing cycle</span>{{ sub.cycle }}</p><p><span>Duration</span>{{ sub.duration_label }}</p>
+    <p><span>Start date</span>{{ sub.start_date|date:"d M Y" }}</p><p><span>End date</span>{{ sub.end_date|date:"d M Y" }}</p><p><span>Gym access</span>{{ sub.access_type }}</p>
+    <p><span>Personal training</span>{{ sub.personal_training|yesno:"Included,Not included" }}</p><p><span>Locker facility</span>{{ sub.locker|yesno:"Included,Not included" }}</p><p><span>Additional services</span>{{ sub.additional_services|default:"-" }}</p></div></section>
+  <table class="charges">
+    <thead><tr><th>Description</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Membership fee</td><td>{{ invoice.membership_fee|inr }}</td></tr><tr><td>Registration fee</td><td>{{ invoice.registration_fee|inr }}</td></tr>
+      <tr><td>Personal training charges</td><td>{{ invoice.pt_charge|inr }}</td></tr><tr><td>Additional services charges</td><td>{{ invoice.services_charge|inr }}</td></tr>
+      {% if invoice.discount %}<tr><td>Discount</td><td>− {{ invoice.discount|inr }}</td></tr>{% endif %}
+      {% if invoice.coupon_discount %}<tr><td>Coupon discount</td><td>− {{ invoice.coupon_discount|inr }}</td></tr>{% endif %}
+      <tr class="strong"><td>Subtotal</td><td>{{ invoice.subtotal|inr }}</td></tr>
+      {% if invoice.cgst %}<tr><td>CGST @ {{ half_rate.normalize }}%</td><td>{{ invoice.cgst|inr }}</td></tr><tr><td>SGST @ {{ half_rate.normalize }}%</td><td>{{ invoice.sgst|inr }}</td></tr>{% endif %}
+      {% if invoice.igst %}<tr><td>IGST @ {{ invoice.gst_rate.normalize }}%</td><td>{{ invoice.igst|inr }}</td></tr>{% endif %}
+      <tr class="total"><td>Total amount</td><td>{{ invoice.total|inr }}</td></tr><tr><td>Amount paid</td><td>{{ invoice.amount_paid|inr }}</td></tr><tr class="strong"><td>Pending amount</td><td>{{ invoice.pending_amount|inr }}</td></tr>
+    </tbody>
+  </table>
+  <div class="pairs"><p><span>Payment status</span><b class="status status-{{ invoice.status }}">{{ invoice.get_status_display|upper }}</b></p><p><span>Payment mode</span>{{ modes|default:"-" }}</p><p><span>Transaction ID</span>{{ refs|default:"-" }}</p><p><span>Due date</span>{{ invoice.due_date|date:"d M Y" }}</p></div>
+  <section class="terms"><h3>Terms &amp; conditions</h3>{% for label, text in gym.terms %}<p><b>{{ label }}:</b> {{ text }}</p>{% endfor %}</section>
+  <section class="signs">
+    <div>{% if gym.signature %}<img src="{{ gym.signature.url }}" alt="Signature">{% endif %}<span>Gym manager</span><small>{{ gym.manager_name }}</small></div>
+    <div>{% if gym.stamp %}<img src="{{ gym.stamp.url }}" alt="Stamp">{% endif %}<span>Gym stamp</span></div>
+    <div><span>Member</span><small>{{ member.full_name }}</small></div>
+  </section>
+  {% if gym.authorized_person %}<p class="authorized">Authorized person: {{ gym.authorized_person }}</p>{% endif %}
+  <footer><p class="thanks">{{ gym.footer_text }}</p>
+    <p>{% if gym.support_number %}Support: {{ gym.support_number }} · {% endif %}{% if gym.website %}{{ gym.website }} · {% endif %}{% if gym.instagram %}Instagram: {{ gym.instagram }} · {% endif %}{% if gym.facebook %}Facebook: {{ gym.facebook }}{% endif %}</p>
+    <p>This is a computer-generated invoice.</p></footer>
+</main>
+<script src="{% static 'js/invoices.js' %}"></script>
+</body></html>

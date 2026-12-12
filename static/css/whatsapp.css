@@ -1,0 +1,5 @@
+summary{cursor:pointer;font-weight:700}
+.template-row{display:grid;grid-template-columns:180px 1fr 90px 110px;gap:9px;align-items:center;margin:9px 0}
+.message{max-width:340px}.message pre{white-space:pre-wrap;font:inherit;background:rgba(61,252,146,.07);border-radius:12px;padding:10px;text-align:left}
+.message small{display:block}
+@media (max-width:760px){.template-row{grid-template-columns:1fr}}

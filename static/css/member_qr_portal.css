@@ -1,0 +1,15 @@
+.portal-pass{text-align:center;border-color:rgba(224,186,98,.4);background:linear-gradient(165deg,rgba(224,186,98,.16),rgba(255,255,255,.02) 46%)}
+.eyebrow{letter-spacing:.22em;font-size:.74rem;color:var(--gold);font-weight:700}
+.portal-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);font-size:38px;margin:6px auto 10px}
+.portal-pass .pairs{text-align:left;max-width:360px;margin:0 auto 18px}
+.portal-qr{width:min(300px,100%);aspect-ratio:1;background:#fff;border-radius:22px;padding:10px;box-shadow:0 0 0 6px rgba(224,186,98,.18),0 22px 50px -22px var(--gold)}
+.portal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.refresh-form{margin-top:16px;display:grid;gap:10px}
+.row-item{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.row-item:last-child{border:0}
+@media (max-width:420px){.portal-actions{grid-template-columns:1fr}}
+@media print{
+  body.print-qr-only .glass:not(.portal-pass),body.print-qr-only .portal-actions,body.print-qr-only .btn-row{display:none!important}
+  .portal-pass,.portal-pass .pairs dt,.portal-pass .eyebrow{color:#000}
+  .portal-qr{box-shadow:none;width:80mm}
+}

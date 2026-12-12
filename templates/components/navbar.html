@@ -1,0 +1,10 @@
+<header class="navbar">
+  <button type="button" class="icon-btn menu-btn" data-toggle-nav aria-label="Menu">{% icon "menu" %}</button>
+  <form class="nav-search" action="{% url 'members' %}" role="search">
+    {% if can.members_view %}{% icon "search" %}<input name="q" placeholder="Find a member by name, ID or mobile" aria-label="Search members">{% endif %}
+  </form>
+  {% if can.members_edit %}<a class="btn btn-gold hide-sm" href="{% url 'member_add' %}">{% icon "plus" %} New member</a>{% endif %}
+  <a class="icon-btn" href="{% url 'guide' %}" title="Help / Guide">{% icon "help" %}</a>
+  <a class="icon-btn" href="{% url 'password_change' %}" title="Change password">{% icon "key" %}</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" title="Sign out">{% icon "logout" %}</button></form>
+</header>

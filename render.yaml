@@ -1,0 +1,26 @@
+# Render Blueprint: New + > Blueprint > pick this GitHub repo. Render asks for ADMIN_USERNAME and ADMIN_PASSWORD.
+databases:
+  - name: rohit-gym-db
+    plan: free            # free databases are deleted after 30 days: see docs/RENDER.md before real use
+    databaseName: gym
+    user: gym
+
+services:
+  - type: web
+    name: rohit-gym
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application -c gunicorn.conf.py
+    healthCheckPath: /healthz/
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rohit-gym-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

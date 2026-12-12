@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block bg %}cardio{% endblock %}
+{% load static %}
+{% block title %}Attendance{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Attendance</h1><div class="btn-row">{% url 'attendance_report' as base %}{% include "components/export_buttons.html" %}</div></div>
+<div class="stat-grid" data-live="{% url 'attendance_stats' %}">
+  <div class="stat green"><span>Present today</span><b data-key="present_today">{{ stats.present_today }}</b></div>
+  <div class="stat green"><span>Inside now</span><b data-key="inside">{{ stats.inside }}</b></div>
+  <div class="stat"><span>Checked out</span><b data-key="checked_out">{{ stats.checked_out }}</b></div>
+  <div class="stat"><span>Visits today</span><b data-key="total_today">{{ stats.total_today }}</b></div>
+  <div class="stat gold"><span>This month</span><b data-key="month">{{ stats.month }}</b></div>
+  <div class="stat"><span>Avg duration (min)</span><b data-key="average_minutes">{{ stats.average_minutes }}</b></div>
+</div>
+<form class="glass filters"><input name="q" value="{{ request.GET.q }}" placeholder="Member name or ID">
+  <label>From <input type="date" name="from" value="{{ request.GET.from }}"></label><label>To <input type="date" name="to" value="{{ request.GET.to }}"></label><button class="btn">Filter</button></form>
+<div class="glass table-wrap"><table class="cards-sm">
+  <thead><tr><th>Member</th><th>Date</th><th>Check-in</th><th>Auto check-out</th><th>Checked out</th><th>Duration</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for v in page %}<tr><td data-label="Member"><a href="{% url 'member_detail' v.member.pk %}">{{ v.member.full_name }}</a> <small class="muted">{{ v.member.member_id }}</small></td><td data-label="Date">{{ v.date|date:"d M" }}</td><td data-label="In">{{ v.check_in|date:"h:i A" }}</td><td data-label="Scheduled">{{ v.scheduled_checkout|date:"h:i A" }}</td><td data-label="Out">{{ v.check_out|date:"h:i A"|default:"-" }} <small class="muted">{% if v.checkout_type %}{{ v.get_checkout_type_display }}{% endif %}</small></td><td data-label="Duration">{{ v.duration_minutes|duration }}</td><td data-label="Status">{% badge v.status v.get_status_display %}</td>
+    <td class="actions">{% if v.status == "present" and can.attendance_scan %}<form method="post" action="{% url 'staff_checkout' v.pk %}">{% csrf_token %}<button class="btn btn-sm">Check out</button></form>{% endif %}{% if can.attendance_edit %}<a class="btn btn-sm" href="{% url 'attendance_edit' v.pk %}">Edit</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8" class="empty">No attendance yet today.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/attendance.js' %}"></script>{% endblock %}

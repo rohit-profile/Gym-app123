@@ -1,0 +1,11 @@
+{% load static %}<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title><link rel="stylesheet" href="{% static 'css/print.css' %}"></head>
+<body>
+  <div class="toolbar no-print"><button type="button" data-print>Print</button></div>
+  <header>{% if gym.logo %}<img src="{{ gym.logo.url }}" alt="">{% endif %}<div><h1>{{ gym.title }}</h1><p>{{ gym.address }} {{ gym.phone }} {{ gym.email }}</p></div></header>
+  <h2>{{ title }}</h2><p class="sub">{{ subtitle }}</p>
+  {% for s in sections %}<section><h3>{{ s.title }}</h3><table><thead><tr>{% for c in s.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in s.rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ s.columns|length }}">No records</td></tr>{% endfor %}</tbody></table>
+    {% for label, value in s.summary %}<p class="total">{{ label }}: {{ value }}</p>{% endfor %}</section>{% endfor %}
+  <script src="{% static 'js/base.js' %}"></script>
+</body></html>

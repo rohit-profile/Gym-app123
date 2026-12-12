@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block bg %}plans{% endblock %}
+{% load static %}
+{% block title %}Invoices{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/invoices.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Invoices</h1></div>
+<div class="stat-grid">
+  <div class="stat"><span>Total invoices</span><b>{{ stats.count }}</b></div><div class="stat green"><span>Paid</span><b>{{ stats.paid }}</b></div>
+  <div class="stat red"><span>Pending</span><b>{{ stats.pending }}</b></div><div class="stat orange"><span>Partial</span><b>{{ stats.partial }}</b></div>
+  <div class="stat"><span>Today</span><b>{{ stats.today }}</b></div><div class="stat"><span>This month</span><b>{{ stats.month }}</b></div>
+  <div class="stat gold"><span>Invoice amount</span><b>{{ stats.amount|inr }}</b></div><div class="stat green"><span>Received</span><b>{{ stats.received|inr }}</b></div><div class="stat red"><span>Pending amount</span><b>{{ stats.due|inr }}</b></div>
+</div>
+<form class="glass filters">
+  <input name="number" value="{{ request.GET.number }}" placeholder="Invoice number"><input name="name" value="{{ request.GET.name }}" placeholder="Member name"><input name="member_id" value="{{ request.GET.member_id }}" placeholder="Member ID">
+  <select name="status"><option value="">Any status</option><option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>Paid</option><option value="partial" {% if request.GET.status == 'partial' %}selected{% endif %}>Partial</option><option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>Pending</option><option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Cancelled</option></select>
+  <select name="plan"><option value="">All plans</option>{% for plan in plans %}<option value="{{ plan.pk }}" {% if request.GET.plan == plan.pk|stringformat:"s" %}selected{% endif %}>{{ plan.name }}</option>{% endfor %}</select>
+  <label>From <input type="date" name="from" value="{{ request.GET.from }}"></label><label>To <input type="date" name="to" value="{{ request.GET.to }}"></label><button class="btn">Filter</button>
+</form>
+<div class="glass table-wrap"><table class="cards-sm">
+  <thead><tr><th>Invoice</th><th>Member</th><th>Date</th><th>Plan</th><th>Total</th><th>Paid</th><th>Pending</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for i in page %}<tr><td data-label="Invoice">{{ i.invoice_number }}</td><td data-label="Member">{{ i.member.full_name }} <small class="muted">{{ i.member.member_id }}</small></td><td data-label="Date">{{ i.issued_at|date:"d M Y" }}</td><td data-label="Plan">{{ i.subscription.plan_name }}</td><td data-label="Total">{{ i.total|inr }}</td><td data-label="Paid">{{ i.amount_paid|inr }}</td><td data-label="Pending">{{ i.pending_amount|inr }}</td><td data-label="Status">{% badge i.status %}</td>
+    <td class="actions"><a class="btn btn-sm" href="{% url 'invoice_detail' i.pk %}">View</a><a class="btn btn-sm" href="{% url 'invoice_print' i.pk %}" target="_blank">Preview</a><a class="btn btn-sm" href="{% url 'invoice_print' i.pk %}?autoprint=1" target="_blank">Print</a><a class="btn btn-sm" href="{% url 'invoice_print' i.pk %}?format=pdf">PDF</a><a class="btn btn-sm" href="{% url 'invoice_detail' i.pk %}#share">Share</a></td></tr>
+  {% empty %}<tr><td colspan="9" class="empty">No invoices match.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

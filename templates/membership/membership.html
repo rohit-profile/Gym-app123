@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block bg %}plans{% endblock %}
+{% load static %}
+{% block title %}Membership{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/membership.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Membership</h1>{% if can.plans_manage %}<a class="btn btn-gold" href="{% url 'plans' %}">{% icon "plan" %} Manage plans</a>{% endif %}</div>
+<section class="glass table-wrap"><h3>Expiring within {{ gym.expiring_soon_days }} days</h3><table>
+  <thead><tr><th>Member</th><th>Plan</th><th>Expires</th><th></th></tr></thead><tbody>
+  {% for s in expiring %}<tr><td>{{ s.member.full_name }} <small class="muted">{{ s.member.member_id }}</small></td><td>{{ s.plan_name }}</td><td>{{ s.end_date|date:"d M Y" }}</td><td><a class="btn btn-sm btn-gold" href="{% url 'renewal' s.member.pk %}">Renew</a></td></tr>{% empty %}<tr><td colspan="4" class="empty">Nobody is expiring soon.</td></tr>{% endfor %}
+</tbody></table></section>
+{% if frozen %}<section class="glass table-wrap"><h3>Frozen memberships</h3><table><tbody>
+  {% for s in frozen %}<tr><td>{{ s.member.full_name }}</td><td>{{ s.plan_name }}</td><td>since {{ s.frozen_on|date:"d M Y" }}</td><td><a class="btn btn-sm" href="{% url 'renewal' s.member.pk %}">Manage</a></td></tr>{% endfor %}
+</tbody></table></section>{% endif %}
+<section class="glass table-wrap"><h3>Latest subscriptions</h3><table>
+  <thead><tr><th>ID</th><th>Member</th><th>Plan</th><th>Period</th><th>Status</th></tr></thead><tbody>
+  {% for s in recent %}<tr><td>{{ s.subscription_id }}</td><td><a href="{% url 'renewal' s.member.pk %}">{{ s.member.full_name }}</a></td><td>{{ s.plan_name }}</td><td>{{ s.start_date|date:"d M" }} – {{ s.end_date|date:"d M Y" }}</td><td>{% badge s.state %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No subscriptions yet.</td></tr>{% endfor %}
+</tbody></table></section>
+<section class="glass"><h3>History</h3><ul class="timeline">
+  {% for e in events %}<li><b>{{ e.event|title }}</b> {{ e.subscription.member.full_name }} <span class="muted">{{ e.details }}</span><small>{{ e.created_at|date:"d M Y, h:i A" }} · {{ e.user.username|default:"system" }}</small></li>{% empty %}<li class="empty">No events yet.</li>{% endfor %}
+</ul></section>
+{% endblock %}

@@ -1,0 +1,10 @@
+.kiosk{text-align:center;padding:30px 22px;border-color:color-mix(in srgb,var(--neon) 40%,transparent)}
+.kiosk form{display:grid;gap:13px;margin:18px 0}
+.eyebrow{letter-spacing:.22em;font-size:.76rem;color:var(--gold);font-weight:700}
+.big-input{font-size:1.35rem!important;text-align:center;min-height:60px!important;letter-spacing:.08em;text-transform:uppercase}
+.kiosk .pairs{text-align:left;margin:18px 0 22px}
+.success-ring svg{width:104px;height:104px;fill:none;stroke:var(--neon);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 12px var(--neon))}
+.success-ring circle{stroke-dasharray:151;stroke-dashoffset:151;animation:draw .6s ease forwards}
+.success-ring path{stroke-dasharray:36;stroke-dashoffset:36;animation:draw .35s .55s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.success-ring *{stroke-dashoffset:0!important}}

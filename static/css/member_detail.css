@@ -1,0 +1,12 @@
+.profile{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.profile-photo{width:118px;height:140px;border-radius:18px;object-fit:cover;border:1px solid var(--gold);font-size:46px}
+.profile-main{flex:1;min-width:250px}
+.profile-qr{text-align:center}
+.profile-qr img{width:140px;height:140px;border-radius:12px;background:#fff;padding:4px}
+.profile-qr .btn-row{justify-content:center;margin-top:8px}
+.report-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:8px}
+.report-list>div{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.report-list span{margin-right:auto}
+.report-range input{flex:0 0 auto}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+@media (max-width:760px){.profile{justify-content:center;text-align:center}.profile .btn-row{justify-content:center}.report-list{grid-template-columns:1fr}}

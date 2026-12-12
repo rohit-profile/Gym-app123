@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block bg %}rack{% endblock %}
+{% load static %}
+{% block title %}Help / Guide{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/guide.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>How to run {{ gym.title }}</h1><p class="muted">Start to finish, step by step. Words in <b>bold</b> are button or menu names on the screen.</p></div>
+  <button type="button" class="btn" data-print>{% icon "print" %} Print guide</button></div>
+
+<nav class="glass toc"><h3>What do you want to do?</h3><ol>
+  <li><a href="#start">Start the app</a></li>
+  <li><a href="#gym">Gym name and logo</a></li>
+  <li><a href="#price">Set prices (plans)</a></li>
+  <li><a href="#member">Add a new member</a></li>
+  <li><a href="#fees">Collect fees and see pending</a></li>
+  <li><a href="#attendance">Attendance with QR</a></li>
+  <li><a href="#renew">Renew, freeze, cancel</a></li>
+  <li><a href="#portal">Member login</a></li>
+  <li><a href="#invoice">Invoices and receipts</a></li>
+  <li><a href="#money">Expenses and reports</a></li>
+  <li><a href="#staff">Staff logins</a></li>
+  <li><a href="#connect">WhatsApp and Google Sheet</a></li>
+  <li><a href="#daily">Daily routine and backup</a></li>
+  <li><a href="#problem">If something goes wrong</a></li>
+</ol></nav>
+
+<section class="glass step" id="start"><h2><span>1</span> Start the app</h2>
+  <h3>Option A: on the internet (Render)</h3>
+  <p>Follow <code>docs/RENDER.md</code>. You get a web address such as <code>https://rohit-gym.onrender.com</code>. Open it and sign in with the Login ID and Password you chose.</p>
+  <h3>Option B: on a Windows computer in the gym</h3>
+  <ol>
+    <li>Download Python 3.11 or newer from <code>python.org</code>. During install tick <b>Add Python to PATH</b>.</li>
+    <li>Right-click <code>ROHIT_GYM.zip</code> → <b>Extract All</b>.</li>
+    <li>Open the folder and double-click <code>setup_windows.bat</code>. Keep the internet on; it takes a few minutes.</li>
+    <li>It asks for a <b>Login ID</b> (for example <code>rohit</code>) and a <b>Password</b> (at least 6 characters). The password is not shown while you type; that is normal. You can run <code>python admin_create.py</code> any time to create another owner login.</li>
+    <li>Every day: double-click <code>start_windows.bat</code> and keep that window open. Then open <code>http://127.0.0.1:8000</code> and <b>Sign in</b>.</li>
+  </ol>
+  <img src="{% static 'images/guide/login.jpg' %}" alt="Sign in screen">
+</section>
+
+<section class="glass step" id="gym"><h2><span>2</span> Gym name and logo</h2>
+  <ol>
+    <li>Left menu → <b>Settings</b> → <b>Gym profile</b>.</li>
+    <li>Enter the gym name, logo, address and contact number. Add GSTIN, signature and stamp if you have them.</li>
+    <li>Optional: upload your own gym photo as the website background, or switch the background pictures off.</li>
+    <li>Leave <b>Country calling code</b> as 91 for India. It is added to member numbers automatically, so staff only type the 10 digit number.</li>
+    <li>Press <b>Save changes</b>. The name changes everywhere.</li>
+    <li>To charge GST, open the <b>Invoice &amp; GST</b> tab, tick <b>Charge GST</b> and enter the rate. The invoice design is chosen there too.</li>
+  </ol>
+  <img src="{% static 'images/guide/settings.jpg' %}" alt="Gym profile settings">
+</section>
+
+<section class="glass step" id="price"><h2><span>3</span> Set prices (plans)</h2>
+  <p class="note">Do this <b>before</b> adding members. All plans start at ₹0, and an invoice for ₹0 shows as "Paid".</p>
+  <ol>
+    <li><b>Membership</b> → <b>Manage plans</b>.</li>
+    <li>On the "1 Month" card press <b>Edit</b>. A form opens below.</li>
+    <li>Type the price in <b>Membership fee</b> (for example 1200) and press <b>Save plan</b>.</li>
+    <li>Repeat for 3, 6 and 12 months.</li>
+    <li>For your own plan, fill the <b>New plan</b> form: name, duration, months or days, fee.</li>
+  </ol>
+  <img src="{% static 'images/guide/plans.jpg' %}" alt="Membership plans">
+</section>
+
+<section class="glass step" id="member"><h2><span>4</span> Add a new member</h2>
+  <ol>
+    <li>Press <b>New member</b> at the top (or <b>Members</b> → <b>Add member</b>).</li>
+    <li>Required: <b>Full name</b>, <b>Mobile number</b> (10 digits only, no +91) and <b>Joining date</b>. Add photo, email and address if you want.</li>
+    <li>Keep <b>Create member login now</b> ticked so the member can open their QR code later.</li>
+  </ol>
+  <img src="{% static 'images/guide/add-member.jpg' %}" alt="Add member form">
+  <ol start="4">
+    <li>Below, choose the <b>Membership plan</b> and check the <b>start date</b>.</li>
+    <li>If <b>Membership fee</b> is empty, the plan price is used. Type a number to give someone a special rate.</li>
+    <li>Fill <b>Registration fee</b> and <b>Discount</b> if any.</li>
+    <li>In <b>Amount received now</b> type only the money you received <b>right now</b>. Leave it empty if nothing was paid.</li>
+    <li>Choose the <b>Payment method</b> (Cash / UPI / Card / Bank).</li>
+    <li>Press <b>Register member</b>.</li>
+  </ol>
+  <img src="{% static 'images/guide/add-member-fee.jpg' %}" alt="Plan and payment fields">
+  <p>Done. The Member ID (for example <code>RG-00001</code>), invoice and QR code are created automatically. If you ticked the login box, the member's mobile number and an easy password (like <code>iron4827</code>) are shown once. Tell the member now.</p>
+  <img src="{% static 'images/guide/member.jpg' %}" alt="Member profile">
+</section>
+
+<section class="glass step" id="fees"><h2><span>5</span> Collect fees and see pending</h2>
+  <ol>
+    <li>Open <b>Fees pending</b> in the menu. Everyone with unpaid fees is listed.</li>
+    <li>Press <b>Collect</b> next to the member.</li>
+    <li>Enter the money received in <b>Amount</b> (part payment is fine), pick the method and press <b>Save payment</b>.</li>
+    <li>The receipt opens: <b>Print receipt</b> or <b>Download PDF</b>.</li>
+    <li>The green WhatsApp button next to a member opens WhatsApp with a ready fee reminder. Press send.</li>
+  </ol>
+  <img src="{% static 'images/guide/pending.jpg' %}" alt="Fees pending list">
+  <img src="{% static 'images/guide/payment.jpg' %}" alt="Record payment form">
+  <p><b>Wrong entry?</b> <b>Payments</b> → <b>Edit</b> on that line, correct it and write a reason, or choose <b>Void payment</b>. Payments are never deleted, so the history stays.</p>
+  <p>The <b>Fees paid</b> menu shows money collected.</p>
+</section>
+
+<section class="glass step" id="attendance"><h2><span>6</span> Attendance with QR</h2>
+  <h3>A. Prepare phones to use the QR (one time, Windows computer only)</h3>
+  <ol>
+    <li>The computer and members' phones must be on the <b>same gym Wi-Fi</b>.</li>
+    <li>Open Command Prompt and type <code>ipconfig</code>. Note the <b>IPv4 Address</b> (for example <code>192.168.1.20</code>).</li>
+    <li>Open the <code>.env</code> file in Notepad and change these two lines to your address, then save:
+      <pre>DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.20
+SITE_URL=http://192.168.1.20:8000</pre></li>
+    <li>Close the app window and run <code>start_windows.bat</code> again. If Windows Firewall asks, press <b>Allow access</b>.</li>
+    <li>On Render none of this is needed; the web address is set automatically.</li>
+  </ol>
+  <h3>B. Put the QR at the gate</h3>
+  <ol><li>Open <b>Entrance QR</b> → <b>Print QR</b> and stick it at the gym entrance.</li></ol>
+  <img src="{% static 'images/guide/gym-qr.jpg' %}" alt="Entrance QR page">
+  <h3>C. How a member checks in</h3>
+  <ol>
+    <li>Scan the gate QR with the phone camera.</li>
+    <li>Type your <b>Member ID</b> (<code>RG-00008</code> or just <code>8</code>) and press <b>CHECK IN</b>.</li>
+  </ol>
+  <div class="phones"><img src="{% static 'images/guide/checkin.jpg' %}" alt="Check-in screen"><img src="{% static 'images/guide/checkin-done.jpg' %}" alt="Attendance marked"></div>
+  <p><b>Check-out:</b> happens automatically after 60 minutes. To leave earlier, scan the QR again, press <b>Leaving? Check out here</b>, type the ID and press <b>CHECK OUT</b>.</p>
+  <h3>D. Check in from the front desk (member's personal QR)</h3>
+  <ol>
+    <li>Open <b>QR scanner</b>.</li>
+    <li>Press <b>Start camera</b> and show the member's QR. The live camera on a phone needs HTTPS (works on Render); otherwise use <b>Scan from photo</b>.</li>
+    <li>The member's name appears → press <b>CHECK IN</b> or <b>CHECK OUT</b>.</li>
+  </ol>
+  <img src="{% static 'images/guide/scanner.jpg' %}" alt="QR scanner">
+  <p><b>Who came today:</b> open <b>Attendance</b>. You can check out, edit, print and download PDF from there.</p>
+  <img src="{% static 'images/guide/attendance.jpg' %}" alt="Attendance dashboard">
+  <p class="note">To stop people checking in with someone else's ID, tick the "last 4 digits of the mobile" option in <b>Settings → Attendance, membership &amp; reminders</b>.</p>
+</section>
+
+<section class="glass step" id="renew"><h2><span>7</span> Renew, freeze, cancel</h2>
+  <ol>
+    <li>Open the member's profile → <b>Renew / manage</b>.</li>
+    <li><b>Renew:</b> choose the plan, enter money received → <b>Create subscription and invoice</b>.</li>
+    <li><b>Extend:</b> add some days and write a reason.</li>
+    <li><b>Freeze:</b> when the member is away. Press <b>Unfreeze</b> on return; the remaining days are added back.</li>
+    <li><b>Cancel membership:</b> to stop a membership.</li>
+  </ol>
+  <img src="{% static 'images/guide/renewal.jpg' %}" alt="Renewal screen">
+  <p>Memberships that are about to end show at the top of the <b>Membership</b> menu, and in <b>Today's follow-ups</b> on the dashboard.</p>
+</section>
+
+<section class="glass step" id="portal"><h2><span>8</span> Member login</h2>
+  <ol>
+    <li>When adding a member, tick <b>Create member login now</b>. For an existing member press <b>Create portal login</b> on their profile.</li>
+    <li>An easy temporary password is shown once. <b>Give it to the member right away</b>.</li>
+    <li>The member opens your web address, signs in with their <b>mobile number</b> and that password, then chooses a new password of their own.</li>
+    <li>They see their QR code, membership card, payments, invoices and attendance. They can change their password any time with the key button.</li>
+    <li>Forgot the password? Press <b>Create portal login</b> again on the member's profile to give a new one.</li>
+  </ol>
+</section>
+
+<section class="glass step" id="invoice"><h2><span>9</span> Invoices and receipts</h2>
+  <ol>
+    <li>Open <b>Invoices</b>. Search by name, ID or date.</li>
+    <li><b>Preview</b> to look, <b>Print</b> to print, <b>PDF</b> to download.</li>
+    <li><b>Share</b> copies a link you can send on WhatsApp. The link works for 7 days.</li>
+  </ol>
+  <img src="{% static 'images/guide/invoices.jpg' %}" alt="Invoice list">
+</section>
+
+<section class="glass step" id="money"><h2><span>10</span> Expenses and reports</h2>
+  <ol>
+    <li><b>Expenses</b>: enter a name, category (rent, electricity, salary...) and amount → <b>Save expense</b>.</li>
+    <li><b>Reports</b>: pick a report at the top, set <b>From / To</b> dates → <b>Apply</b> → Print, PDF, Excel or CSV.</li>
+    <li>The <b>Dashboard</b> shows income, expenses, profit and charts automatically.</li>
+  </ol>
+  <img src="{% static 'images/guide/expenses.jpg' %}" alt="Expenses">
+  <img src="{% static 'images/guide/reports.jpg' %}" alt="Reports">
+</section>
+
+<section class="glass step" id="staff"><h2><span>11</span> Staff logins</h2>
+  <ol>
+    <li>Open <b>Staff</b> → enter name, mobile, salary and joining date.</li>
+    <li>Choose a <b>Role</b>: <b>Gym Manager</b> (almost everything except staff and backup), <b>Receptionist</b> (members, fees, attendance), <b>Trainer</b> (members and attendance).</li>
+    <li>Enter a <b>Username</b> and a temporary <b>Password</b> → <b>Save</b>. They must change it at first sign-in.</li>
+  </ol>
+  <img src="{% static 'images/guide/staff.jpg' %}" alt="Staff page">
+</section>
+
+<section class="glass step" id="connect"><h2><span>12</span> WhatsApp and Google Sheet</h2>
+  <p class="note">Everything is done in <b>Settings → Integrations</b>. Paste, press <b>Save and test</b>, and a green message means it works.</p>
+  <h3>WhatsApp, no setup needed</h3>
+  <p>Green WhatsApp buttons (dashboard follow-ups, Fees pending, member profile) open WhatsApp with the member's number and a ready message. You only press send.</p>
+  <h3>WhatsApp, automatic messages</h3>
+  <ol>
+    <li>Create an app at <code>developers.facebook.com</code> and add <b>WhatsApp</b>.</li>
+    <li>Copy the <b>Phone number ID</b> and <b>Access token</b> into Settings → Integrations → WhatsApp.</li>
+    <li>Press <b>Save and test</b>. Message templates must be approved by Meta before reminders are sent (see <code>docs/INTEGRATIONS.md</code>).</li>
+  </ol>
+  <h3>Google Sheet</h3>
+  <ol>
+    <li>Create a blank Google Sheet and paste its link into Settings → Integrations → Google Sheet.</li>
+    <li>In the sheet open <b>Extensions → Apps Script</b>, delete the existing code and paste the script shown on the Settings page. Save.</li>
+    <li><b>Deploy → New deployment → Web app</b>: Execute as <b>Me</b>, Who has access <b>Anyone</b>. Allow the permissions.</li>
+    <li>Copy the Web app URL into the <b>Connector link</b> box and press <b>Save and test</b>.</li>
+  </ol>
+  <p>The app stays the master record; the sheet is an automatic copy.</p>
+</section>
+
+<section class="glass step" id="daily"><h2><span>13</span> Daily routine and backup</h2>
+  <ol>
+    <li>Open the <b>Dashboard</b>. <b>Today's follow-ups</b> lists who to message: expiring, expired, fees due, birthdays and members who have not visited for 10 days.</li>
+    <li>Check <b>Fees pending</b> and collect.</li>
+    <li>In the evening check today's collection on the Dashboard.</li>
+    <li>At least once a week press <b>Settings → Backup &amp; more → Download backup</b> and keep the file on a pen drive or Google Drive. This matters most on Render's free database.</li>
+  </ol>
+</section>
+
+<section class="glass step" id="problem"><h2><span>14</span> If something goes wrong</h2>
+  <dl>
+    <dt>"python is not recognized"</dt><dd>Reinstall Python and tick <b>Add Python to PATH</b>.</dd>
+    <dt>The page does not open</dt><dd>Check that the <code>start_windows.bat</code> window is still open. On Render, the free site sleeps after 15 minutes without visitors; wait one minute and refresh.</dd>
+    <dt>The page looks unstyled</dt><dd>Press Ctrl+F5 to reload. If it persists, run <code>python manage.py collectstatic --noinput</code> and restart.</dd>
+    <dt>QR does not open on a phone</dt><dd>Check same Wi-Fi, the IP in <code>.env</code>, restart, and the Firewall <b>Allow</b>. If the IP changes, fix <code>.env</code> and print the QR again.</dd>
+    <dt>"Your Membership Has Expired"</dt><dd>Open the member profile → <b>Renew / manage</b>.</dd>
+    <dt>WhatsApp message stays "Queued"</dt><dd>Automatic WhatsApp is not connected yet (step 12). Use the green WhatsApp buttons meanwhile.</dd>
+    <dt>Forgot the owner password</dt><dd>Run <code>python admin_create.py --username yourid --reset</code> in the gym folder.</dd>
+  </dl>
+</section>
+<p class="muted center">Names and amounts in screenshots are examples only.</p>
+{% endblock %}

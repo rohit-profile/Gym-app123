@@ -1,0 +1,50 @@
+{% extends "public_base.html" %}
+{% block bg %}rings{% endblock %}
+{% load static %}
+{% block title %}My QR code{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/member_qr_portal.css' %}">{% endblock %}
+{% block content %}
+<section class="glass portal-pass">
+  <p class="eyebrow">WELCOME TO {{ gym.title|upper }}</p>
+  {% if member.photo %}<img class="portal-photo" src="{{ member.photo.url }}" alt="">{% else %}<span class="avatar portal-photo">{{ member.full_name|slice:":1"|upper }}</span>{% endif %}
+  <h1>{{ member.full_name }}</h1>
+  <dl class="pairs">
+    <dt>Member ID</dt><dd>{{ member.member_id }}</dd>
+    <dt>Membership</dt><dd>{{ sub.plan_name|default:"No plan yet" }}</dd>
+    <dt>Expiry date</dt><dd>{{ member.expiry_date|date:"d M Y"|default:"-" }}</dd>
+    <dt>Status</dt><dd>{% badge member.membership_status %}</dd>
+  </dl>
+  <img class="portal-qr" id="portal-qr" src="{% url 'portal_qr' %}?v={{ member.qr_token|slice:':6' }}" alt="Your personal QR code">
+  <p class="muted">Show this at reception. Keep it private.</p>
+  <div class="portal-actions">
+    <a class="btn btn-gold" href="{% url 'portal_qr' %}?download=1">{% icon "download" %} Download QR code</a>
+    <button type="button" class="btn" data-print-qr>{% icon "print" %} Print QR code</button>
+    <button type="button" class="btn" data-show="details">{% icon "eye" %} View membership details</button>
+    <a class="btn" href="{% url 'portal_card' %}?format=png">{% icon "card" %} Download membership card</a>
+    <a class="btn" href="{% url 'portal_card' %}">{% icon "print" %} View / print card</a>
+    <button type="button" class="btn" data-show="refresh">{% icon "refresh" %} Refresh QR code</button>
+  </div>
+  <form class="refresh-form" id="refresh" method="post" action="{% url 'portal_refresh_qr' %}" hidden>{% csrf_token %}
+    <p>Enter your password to replace your QR code. The old code and card stop working.</p>
+    <input type="password" name="password" required autocomplete="current-password" aria-label="Password">
+    <button class="btn btn-danger">Replace QR code</button>
+  </form>
+</section>
+
+<section class="glass" id="details" hidden>
+  <h3>Membership details</h3>
+  {% for s in member.subscriptions.all %}<div class="row-item"><b>{{ s.plan_name }}</b><span>{{ s.start_date|date:"d M Y" }} → {{ s.end_date|date:"d M Y" }}</span>{% badge s.state %}</div>{% empty %}<p class="empty">No membership yet.</p>{% endfor %}
+</section>
+<section class="glass"><h3>Payment history</h3>
+  {% for p in payments %}<div class="row-item"><b>{{ p.amount|inr }}</b><span>{{ p.paid_on|date:"d M Y" }} · {{ p.get_method_display }}</span><a href="{% url 'portal_receipt' p.pk %}">{{ p.receipt_number }}</a></div>{% empty %}<p class="empty">No payments yet.</p>{% endfor %}
+</section>
+<section class="glass"><h3>Invoices</h3>
+  {% for i in invoices %}<div class="row-item"><b><a href="{% url 'portal_invoice' i.pk %}">{{ i.invoice_number }}</a></b><span>{{ i.total|inr }} · due {{ i.pending_amount|inr }}</span>{% badge i.status %}</div>{% empty %}<p class="empty">No invoices.</p>{% endfor %}
+</section>
+<section class="glass"><h3>Attendance</h3>
+  {% for v in visits %}<div class="row-item"><b>{{ v.date|date:"d M Y" }}</b><span>{{ v.check_in|date:"h:i A" }} → {{ v.check_out|date:"h:i A"|default:"inside" }}</span><span>{{ v.duration_minutes|duration }}</span></div>{% empty %}<p class="empty">No visits yet.</p>{% endfor %}
+</section>
+<div class="btn-row center">{% if gym_wa %}<a class="btn btn-neon" href="{{ gym_wa }}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp the gym</a>{% endif %}<a class="btn" href="{% url 'password_change' %}">{% icon "key" %} Change password</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<input type="hidden" name="next" value="/member/login/"><button class="btn">Sign out</button></form></div>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/member_qr_portal.js' %}"></script>{% endblock %}

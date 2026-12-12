@@ -1,0 +1,17 @@
+{% extends portal|yesno:"public_base.html,base.html" %}
+{% block bg %}rings{% endblock %}
+{% load static %}
+{% block title %}Membership card{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/member_digital_card.css' %}">{% endblock %}
+{% block content %}
+<section class="glass card-stage">
+  <h1>Digital membership card</h1>
+  <img class="member-card" src="{{ image_url }}" alt="Membership card for {{ member.full_name }}, {{ member.member_id }}">
+  <div class="btn-row center">
+    <a class="btn btn-gold" href="{{ png_url }}">{% icon "download" %} Download PNG</a>
+    <a class="btn" href="{{ pdf_url }}">{% icon "download" %} Download PDF</a>
+    <button type="button" class="btn" data-print>{% icon "print" %} Print card</button>
+    <a class="btn" href="{{ back_url }}">Back</a>
+  </div>
+</section>
+{% endblock %}

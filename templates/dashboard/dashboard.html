@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block bg %}dashboard{% endblock %}
+{% load static %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ gym.title }}</h1><p class="muted">{% now "l, d F Y" %} · live figures, refreshed every 30 seconds</p></div></div>
+
+{% if todo.total %}
+<h2 class="section-title">Today's follow-ups <span class="muted">· press WhatsApp, the message opens ready to send</span></h2>
+<div class="todo-grid">
+  {% if todo.expiring %}<section class="glass"><h3>{% icon "clock" %} Expiring soon</h3><ul class="feed">
+    {% for s in todo.expiring %}<li><span><a href="{% url 'member_detail' s.member.pk %}">{{ s.member.full_name }}</a><small>{{ s.end_date|date:"d M" }} ends</small></span><a class="btn btn-sm btn-neon" href="{% wa_link s.member 'expiry' date=s.end_date %}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if todo.expired %}<section class="glass"><h3>{% icon "alert" %} Just expired (not renewed)</h3><ul class="feed">
+    {% for s in todo.expired %}<li><span><a href="{% url 'member_detail' s.member.pk %}">{{ s.member.full_name }}</a><small>{{ s.end_date|date:"d M" }} ended</small></span><a class="btn btn-sm btn-neon" href="{% wa_link s.member 'expired' date=s.end_date %}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if todo.pending %}<section class="glass"><h3>{% icon "wallet" %} Fees due</h3><ul class="feed">
+    {% for i in todo.pending %}<li><span><a href="{% url 'member_detail' i.member.pk %}">{{ i.member.full_name }}</a><small>{{ i.pending_amount|inr }} · {{ i.invoice_number }}{% if i.days_overdue %} · {{ i.days_overdue }} days late{% endif %}</small></span><a class="btn btn-sm btn-neon" href="{% wa_link i.member 'pending' amount=i.pending_amount invoice=i.invoice_number %}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if todo.birthdays %}<section class="glass"><h3>🎂 Birthday today</h3><ul class="feed">
+    {% for m in todo.birthdays %}<li><span><a href="{% url 'member_detail' m.pk %}">{{ m.full_name }}</a></span><a class="btn btn-sm btn-neon" href="{% wa_link m 'birthday' %}" target="_blank" rel="noopener">{% icon "chat" %} Send wishes</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if todo.inactive %}<section class="glass"><h3>{% icon "user" %} Not visited for 10+ days</h3><ul class="feed">
+    {% for m in todo.inactive %}<li><span><a href="{% url 'member_detail' m.pk %}">{{ m.full_name }}</a></span><a class="btn btn-sm btn-neon" href="{% wa_link m 'inactive' %}" target="_blank" rel="noopener">{% icon "chat" %} Remind</a></li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% endif %}
+
+<h2 class="section-title">Members</h2>
+<div class="stat-grid" data-stats="{% url 'dashboard_stats' %}">
+  <div class="stat"><span>Total members</span><b data-key="members.total">{{ stats.members.total }}</b></div>
+  <div class="stat green"><span>Active</span><b data-key="members.active">{{ stats.members.active }}</b></div>
+  <div class="stat"><span>Inactive</span><b data-key="members.inactive">{{ stats.members.inactive }}</b></div>
+  <div class="stat gold"><span>New this month</span><b data-key="members.new_month">{{ stats.members.new_month }}</b></div>
+  <div class="stat orange"><span>Expiring soon</span><b data-key="members.expiring">{{ stats.members.expiring }}</b></div>
+  <div class="stat grey"><span>Expired</span><b data-key="members.expired">{{ stats.members.expired }}</b></div>
+</div>
+
+<h2 class="section-title">Attendance today</h2>
+<div class="stat-grid">
+  <div class="stat green"><span>Present members</span><b data-key="attendance.present_today">{{ stats.attendance.present_today }}</b></div>
+  <div class="stat green"><span>Inside now</span><b data-key="attendance.inside">{{ stats.attendance.inside }}</b></div>
+  <div class="stat"><span>Checked out</span><b data-key="attendance.checked_out">{{ stats.attendance.checked_out }}</b></div>
+  <div class="stat"><span>Total visits</span><b data-key="attendance.total_today">{{ stats.attendance.total_today }}</b></div>
+  <div class="stat"><span>Average duration (min)</span><b data-key="attendance.average_minutes">{{ stats.attendance.average_minutes }}</b></div>
+</div>
+
+{% if finance %}
+<h2 class="section-title">Fees</h2>
+<div class="stat-grid">
+  <div class="stat green"><span>Fees paid members</span><b data-key="fees.paid_members">{{ stats.fees.paid_members }}</b></div>
+  <div class="stat red"><span>Fees pending members</span><b data-key="fees.pending_members">{{ stats.fees.pending_members }}</b></div>
+  <div class="stat"><span>Today's collection</span><b data-key="fees.today" data-money>{{ stats.fees.today|inr }}</b></div>
+  <div class="stat"><span>Monthly collection</span><b data-key="fees.month" data-money>{{ stats.fees.month|inr }}</b></div>
+  <div class="stat red"><span>Total pending fees</span><b data-key="fees.pending_total" data-money>{{ stats.fees.pending_total|inr }}</b></div>
+</div>
+<h2 class="section-title">Financial</h2>
+<div class="stat-grid">
+  <div class="stat gold"><span>Total revenue</span><b data-key="finance.total_revenue" data-money>{{ stats.finance.total_revenue|inr }}</b></div>
+  <div class="stat gold"><span>Monthly revenue</span><b data-key="finance.monthly_revenue" data-money>{{ stats.finance.monthly_revenue|inr }}</b></div>
+  <div class="stat gold"><span>Daily revenue</span><b data-key="finance.daily_revenue" data-money>{{ stats.finance.daily_revenue|inr }}</b></div>
+  <div class="stat"><span>Total expenses</span><b data-key="finance.total_expenses" data-money>{{ stats.finance.total_expenses|inr }}</b></div>
+  <div class="stat"><span>Monthly expenses</span><b data-key="finance.monthly_expenses" data-money>{{ stats.finance.monthly_expenses|inr }}</b></div>
+  <div class="stat green"><span>Net profit</span><b data-key="finance.net_profit" data-money>{{ stats.finance.net_profit|inr }}</b></div>
+</div>
+<h2 class="section-title">Invoices</h2>
+<div class="stat-grid">
+  <div class="stat"><span>Total</span><b data-key="invoices.total">{{ stats.invoices.total }}</b></div>
+  <div class="stat green"><span>Paid</span><b data-key="invoices.paid">{{ stats.invoices.paid }}</b></div>
+  <div class="stat red"><span>Pending</span><b data-key="invoices.pending">{{ stats.invoices.pending }}</b></div>
+  <div class="stat orange"><span>Partially paid</span><b data-key="invoices.partial">{{ stats.invoices.partial }}</b></div>
+  <div class="stat"><span>Today</span><b data-key="invoices.today">{{ stats.invoices.today }}</b></div>
+</div>
+{% endif %}
+
+<div class="chart-grid">
+  {% if finance %}
+  <section class="glass chart"><h3>Monthly revenue</h3><div><canvas id="c-revenue"></canvas></div></section>
+  <section class="glass chart"><h3>Fee collection: billed vs received</h3><div><canvas id="c-fees"></canvas></div></section>
+  <section class="glass chart"><h3>Expenses</h3><div><canvas id="c-expenses"></canvas></div></section>
+  <section class="glass chart"><h3>Profit and loss</h3><div><canvas id="c-profit"></canvas></div></section>
+  {% endif %}
+  <section class="glass chart"><h3>Attendance, last 14 days</h3><div><canvas id="c-attendance"></canvas></div></section>
+  <section class="glass chart"><h3>New registrations</h3><div><canvas id="c-registrations"></canvas></div></section>
+</div>
+
+<div class="recent-grid">
+  {% if finance %}<section class="glass"><h3>Recent payments</h3><ul class="feed">
+    {% for p in recent.payments %}<li><a href="{% url 'receipt' p.pk %}">{{ p.member.full_name }}</a><span class="neon">{{ p.amount|inr }}</span><small>{{ p.paid_on|date:"d M" }} · {{ p.get_method_display }}</small></li>{% empty %}<li class="empty">No payments yet.</li>{% endfor %}</ul></section>{% endif %}
+  <section class="glass"><h3>Recent registrations</h3><ul class="feed">
+    {% for m in recent.registrations %}<li><a href="{% url 'member_detail' m.pk %}">{{ m.full_name }}</a><span>{{ m.member_id }}</span><small>{{ m.joining_date|date:"d M Y" }}</small></li>{% empty %}<li class="empty">No members yet. <a href="{% url 'member_add' %}">Register the first one</a>.</li>{% endfor %}</ul></section>
+  <section class="glass"><h3>Recent attendance</h3><ul class="feed">
+    {% for v in recent.visits %}<li><a href="{% url 'member_detail' v.member.pk %}">{{ v.member.full_name }}</a>{% badge v.status v.get_status_display %}<small>{{ v.check_in|date:"d M, h:i A" }}</small></li>{% empty %}<li class="empty">No check-ins yet.</li>{% endfor %}</ul></section>
+  {% if finance %}<section class="glass"><h3>Recent activity</h3><ul class="feed">
+    {% for a in recent.activities %}<li><span>{{ a.action }}</span><span class="muted">{{ a.target }}</span><small>{{ a.created_at|date:"d M, h:i A" }}</small></li>{% empty %}<li class="empty">Nothing yet.</li>{% endfor %}</ul></section>{% endif %}
+</div>
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/vendor/chart.umd.min.js' %}"></script><script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

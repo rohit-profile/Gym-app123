@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block bg %}plans{% endblock %}
+{% load static %}
+{% block title %}Membership plans{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/membership.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Membership plans</h1></div>
+<div class="plan-grid">
+  {% for p in plans %}<article class="glass plan {% if not p.is_active %}off{% endif %}">
+    <h3>{{ p.name }}</h3><p class="price">{{ p.fee|inr }}</p><p class="muted">{{ p.duration_label }} · {{ p.access_type }}</p>
+    <ul><li>Discount {{ p.discount|inr }}</li><li>Personal training {{ p.personal_training|yesno:"included,not included" }}</li><li>Locker {{ p.locker|yesno:"included,not included" }}</li>{% if p.additional_services %}<li>{{ p.additional_services }}</li>{% endif %}</ul>
+    <p>{% if p.is_active %}{% badge "active" %}{% else %}{% badge "inactive" %}{% endif %}</p>
+    <a class="btn btn-sm" href="{% url 'plan_edit' p.pk %}">{% icon "edit" %} Edit</a>
+  </article>{% endfor %}
+</div>
+<section class="glass" id="plan-form"><h3>{% if editing %}Edit {{ editing.name }}{% else %}New plan{% endif %}</h3>
+  <form method="post">{% csrf_token %}{% include "components/fields.html" %}
+    <div class="btn-row"><button class="btn btn-gold">Save plan</button>{% if editing %}<a class="btn" href="{% url 'plans' %}">Cancel</a>{% endif %}</div></form>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body_class %}public{% endblock %}
+{% block layout %}
+<main class="public-wrap">
+  {% include "components/notifications.html" %}
+  <div class="public-brand">
+    {% if gym.logo %}<img src="{{ gym.logo.url }}" alt="{{ gym.title }} logo">{% else %}<span class="monogram">{{ gym.name|slice:":1"|upper }}</span>{% endif %}
+  </div>
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

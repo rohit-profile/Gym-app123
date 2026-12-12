@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Payments{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Payments</h1>{% if can.payments_record %}<a class="btn btn-gold" href="{% url 'record_payment' %}">{% icon "plus" %} Record payment</a>{% endif %}</div>
+{% include "payments/tabs.html" %}
+<div class="stat-grid"><div class="stat green"><span>Today</span><b>{{ today_total|inr }}</b></div><div class="stat gold"><span>This month</span><b>{{ month_total|inr }}</b></div><div class="stat"><span>Shown by filter</span><b>{{ filtered_total|inr }}</b></div></div>
+<div class="glass collection">
+  <form action="{% url 'collection_report' 'daily' %}" target="_blank"><label>Daily collection <input type="date" name="date" value="{{ today }}"></label><button class="btn" name="format" value="print">Print</button><button class="btn" name="format" value="pdf">PDF</button><button class="btn" name="format" value="xlsx">Excel</button></form>
+  <form action="{% url 'collection_report' 'monthly' %}" target="_blank"><label>Monthly collection <input type="date" name="date" value="{{ month_start }}"></label><button class="btn" name="format" value="print">Print</button><button class="btn" name="format" value="pdf">PDF</button><button class="btn" name="format" value="xlsx">Excel</button></form>
+</div>
+<form class="glass filters"><input name="q" value="{{ request.GET.q }}" placeholder="Member, receipt, invoice or transaction ID">
+  <label>From <input type="date" name="from" value="{{ request.GET.from }}"></label><label>To <input type="date" name="to" value="{{ request.GET.to }}"></label><button class="btn">Filter</button></form>
+<div class="glass table-wrap"><table class="cards-sm">
+  <thead><tr><th>Receipt</th><th>Date</th><th>Member</th><th>Amount</th><th>Method</th><th>Invoice</th><th></th></tr></thead><tbody>
+  {% for p in page %}<tr {% if p.is_void %}class="void"{% endif %}><td data-label="Receipt">{{ p.receipt_number }}</td><td data-label="Date">{{ p.paid_on|date:"d M Y" }}</td><td data-label="Member">{{ p.member.full_name }} <small class="muted">{{ p.member.member_id }}</small></td><td data-label="Amount">{{ p.amount|inr }}{% if p.is_void %} {% badge "cancelled" "Void" %}{% endif %}</td><td data-label="Method">{{ p.get_method_display }}</td><td data-label="Invoice"><a href="{% url 'invoice_detail' p.invoice.pk %}">{{ p.invoice.invoice_number }}</a></td>
+    <td class="actions"><a class="btn btn-sm" href="{% url 'receipt' p.pk %}">Receipt</a>{% if can.payments_edit %}<a class="btn btn-sm" href="{% url 'payment_edit' p.pk %}">{% if p.is_void %}History{% else %}Edit{% endif %}</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">No payments match.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

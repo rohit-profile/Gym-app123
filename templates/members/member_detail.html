@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block bg %}members{% endblock %}
+{% load static %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/member_detail.css' %}">{% endblock %}
+{% block content %}
+{% if new_password %}<div class="alert alert-success glass"><b>Member login ready.</b><br>
+  Mobile: <code>{{ member.mobile }}</code> &nbsp; Password: <code>{{ new_password }}</code><br>
+  <small>Tell the member now: this is not shown again. They sign in at {{ request.scheme }}://{{ request.get_host }}/login/ and can change the password themselves.</small></div>{% endif %}
+<section class="glass profile">
+  {% if member.photo %}<img class="profile-photo" src="{{ member.photo.url }}" alt="{{ member.full_name }}">{% else %}<span class="avatar profile-photo">{{ member.full_name|slice:":1"|upper }}</span>{% endif %}
+  <div class="profile-main">
+    <h1>{{ member.full_name }}</h1>
+    <p class="muted">{{ member.member_id }} · {{ member.mobile }}{% if member.email %} · {{ member.email }}{% endif %}</p>
+    <p>{% badge member.membership_status %} {% badge member.payment_status %}</p>
+    <div class="btn-row">
+      {% if can.members_edit %}<a class="btn" href="{% url 'member_edit' member.pk %}">{% icon "edit" %} Edit</a>{% endif %}
+      {% if can.membership_manage %}<a class="btn btn-gold" href="{% url 'renewal' member.pk %}">{% icon "refresh" %} {% if sub %}Renew / manage{% else %}Add membership{% endif %}</a>{% endif %}
+      <a class="btn" href="{% url 'member_card' member.pk %}">{% icon "card" %} Digital card</a>
+      <a class="btn btn-neon" href="{% wa_link member 'hello' %}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp</a>
+      {% if sub %}<a class="btn" href="{% wa_link member 'expiry' date=member.expiry_date %}" target="_blank" rel="noopener" title="Renewal reminder">{% icon "bell" %} Renewal msg</a>{% endif %}
+      {% if can.members_edit %}<form method="post" action="{% url 'member_portal_password' member.pk %}" data-confirm="Create a new temporary portal password? Any old one stops working.">{% csrf_token %}<button class="btn">{% icon "key" %} {% if member.user %}Reset{% else %}Create{% endif %} portal login</button></form>{% endif %}
+      {% if can.members_delete %}<a class="btn btn-danger" href="{% url 'member_delete' member.pk %}">{% icon "trash" %} Delete</a>{% endif %}
+    </div>
+  </div>
+  <div class="profile-qr">
+    <img src="{% url 'member_qr' member.pk %}?v={{ member.qr_token|slice:':6' }}" alt="Personal QR code">
+    <div class="btn-row"><a class="btn btn-sm" href="{% url 'member_qr' member.pk %}?download=1">Download</a>
+    {% if can.members_edit %}<form method="post" action="{% url 'member_regenerate_qr' member.pk %}" data-confirm="Issue a new QR code? The current one stops working.">{% csrf_token %}<button class="btn btn-sm">Regenerate</button></form>{% endif %}</div>
+  </div>
+</section>
+
+<section class="glass">
+  <h3>Print and download records</h3>
+  <form class="filters report-range" method="get" target="_blank" data-report-base="/members/{{ member.pk }}/report/">
+    <label>From <input type="date" name="from"></label><label>To <input type="date" name="to"></label>
+  </form>
+  <div class="report-list">
+    <div><span>Member details</span><button class="btn btn-sm" data-report="profile" data-format="print">Print</button><button class="btn btn-sm" data-report="profile" data-format="pdf">Download PDF</button></div>
+    {% if can.payments_view %}<div><span>Payment history</span><button class="btn btn-sm" data-report="payments" data-format="print">Print</button><button class="btn btn-sm" data-report="payments" data-format="pdf">Download PDF</button></div>{% endif %}
+    <div><span>Attendance history</span><button class="btn btn-sm" data-report="attendance" data-format="print">Print</button><button class="btn btn-sm" data-report="attendance" data-format="pdf">Download PDF</button></div>
+    <div><span>Membership details</span><button class="btn btn-sm" data-report="membership" data-format="print">Print</button><button class="btn btn-sm" data-report="membership" data-format="pdf">Download PDF</button></div>
+    {% if can.members_export and can.payments_view %}<div><span><b>All member records</b></span><button class="btn btn-sm" data-report="all" data-format="print">Print</button><button class="btn btn-sm" data-report="all" data-format="pdf">PDF</button><button class="btn btn-sm" data-report="all" data-format="xlsx">Excel</button></div>{% endif %}
+  </div>
+</section>
+
+<div class="detail-grid">
+  <section class="glass"><h3>Details</h3><dl class="pairs">
+    <dt>Gender</dt><dd>{{ member.get_gender_display|default:"-" }}</dd><dt>Date of birth</dt><dd>{{ member.date_of_birth|date:"d M Y"|default:"-" }}</dd>
+    <dt>Age</dt><dd>{{ member.age|default:"-" }}</dd><dt>WhatsApp</dt><dd>{{ member.whatsapp|default:member.mobile }}</dd>
+    <dt>Address</dt><dd>{{ member.address|default:"-" }}</dd><dt>Joined</dt><dd>{{ member.joining_date|date:"d M Y" }}</dd>
+    <dt>Emergency contact</dt><dd>{{ member.emergency_contact|default:"-" }}</dd><dt>Health notes</dt><dd>{{ member.health_notes|default:"-" }}</dd>
+  </dl></section>
+  <section class="glass"><h3>Current membership</h3>
+    {% if sub %}<dl class="pairs">
+      <dt>Plan</dt><dd>{{ sub.plan_name }}</dd><dt>Subscription</dt><dd>{{ sub.subscription_id }}</dd>
+      <dt>Start</dt><dd>{{ sub.start_date|date:"d M Y" }}</dd><dt>Expiry</dt><dd>{{ member.expiry_date|date:"d M Y" }}</dd>
+      <dt>Next renewal</dt><dd>{{ sub.next_renewal_date|date:"d M Y" }}</dd>{% if can.payments_view %}<dt>Pending fees</dt><dd>{{ member.pending_amount|inr }}</dd>{% endif %}
+    </dl>{% else %}<p class="empty">No membership yet.</p>{% endif %}
+  </section>
+</div>
+
+<section class="glass table-wrap"><h3>Membership history</h3><table>
+  <thead><tr><th>ID</th><th>Plan</th><th>Start</th><th>End</th><th>Kind</th><th>Status</th></tr></thead><tbody>
+  {% for s in member.subscriptions.all %}<tr><td>{{ s.subscription_id }}</td><td>{{ s.plan_name }}</td><td>{{ s.start_date|date:"d M Y" }}</td><td>{{ s.end_date|date:"d M Y" }}</td><td>{{ s.kind|title }}</td><td>{% badge s.state %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">None.</td></tr>{% endfor %}
+</tbody></table></section>
+{% if can.invoices_view %}<section class="glass table-wrap"><h3>Invoice history</h3><table>
+  <thead><tr><th>Invoice</th><th>Date</th><th>Plan</th><th>Total</th><th>Paid</th><th>Pending</th><th>Status</th></tr></thead><tbody>
+  {% for i in invoices %}<tr><td><a href="{% url 'invoice_detail' i.pk %}">{{ i.invoice_number }}</a></td><td>{{ i.issued_at|date:"d M Y" }}</td><td>{{ i.subscription.plan_name }}</td><td>{{ i.total|inr }}</td><td>{{ i.amount_paid|inr }}</td><td>{{ i.pending_amount|inr }}</td><td>{% badge i.status %}</td></tr>{% empty %}<tr><td colspan="7" class="empty">None.</td></tr>{% endfor %}
+</tbody></table></section>{% endif %}
+{% if can.payments_view %}<section class="glass table-wrap"><h3>Payment history</h3><table>
+  <thead><tr><th>Receipt</th><th>Date</th><th>Invoice</th><th>Amount</th><th>Method</th><th></th></tr></thead><tbody>
+  {% for p in payments %}<tr {% if p.is_void %}class="void"{% endif %}><td><a href="{% url 'receipt' p.pk %}">{{ p.receipt_number }}</a></td><td>{{ p.paid_on|date:"d M Y" }}</td><td>{{ p.invoice.invoice_number }}</td><td>{{ p.amount|inr }}</td><td>{{ p.get_method_display }}</td><td>{% if p.is_void %}{% badge "cancelled" "Void" %}{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="empty">No payments recorded.</td></tr>{% endfor %}
+</tbody></table></section>{% endif %}
+<section class="glass table-wrap"><h3>Attendance history <small class="muted">({{ visit_count }} visits; latest 50)</small></h3><table>
+  <thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Duration</th><th>Status</th></tr></thead><tbody>
+  {% for v in visits %}<tr><td>{{ v.date|date:"d M Y" }}</td><td>{{ v.check_in|date:"h:i A" }}</td><td>{{ v.check_out|date:"h:i A"|default:"-" }}</td><td>{{ v.duration_minutes|duration }}</td><td>{% badge v.status v.get_status_display %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No visits yet.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/members.js' %}"></script>{% endblock %}

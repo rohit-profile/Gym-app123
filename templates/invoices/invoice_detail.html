@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block bg %}plans{% endblock %}
+{% load static %}
+{% block title %}Invoice{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/invoices.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ invoice.invoice_number }}</h1><p class="muted"><a href="{% url 'member_detail' invoice.member.pk %}">{{ invoice.member.full_name }}</a> · {{ invoice.subscription.plan_name }}</p></div>{% badge invoice.status %}</div>
+<div class="stat-grid"><div class="stat gold"><span>Total</span><b>{{ invoice.total|inr }}</b></div><div class="stat green"><span>Paid</span><b>{{ invoice.amount_paid|inr }}</b></div><div class="stat red"><span>Pending</span><b>{{ invoice.pending_amount|inr }}</b></div></div>
+<div class="btn-row">
+  <a class="btn btn-gold" href="{% url 'invoice_print' invoice.pk %}?autoprint=1" target="_blank">{% icon "print" %} Print / Reprint</a>
+  <a class="btn" href="{% url 'invoice_print' invoice.pk %}?format=pdf">{% icon "download" %} Download PDF</a>
+  {% if can.payments_record and invoice.pending_amount > 0 %}<a class="btn btn-neon" href="{% url 'record_payment' %}?invoice={{ invoice.pk }}">Record payment</a>{% endif %}
+</div>
+<section class="glass" id="share"><h3>Share invoice</h3>
+  <p class="muted">Anyone with this link can open the PDF for {{ share_days }} days.</p>
+  <div class="filters"><input id="share-url" value="{{ share_url }}" readonly aria-label="Share link">
+    <button type="button" class="btn" data-copy="#share-url">Copy link</button>
+    <button type="button" class="btn" data-share="{{ share_url }}" data-title="Invoice {{ invoice.invoice_number }}">{% icon "share" %} Share</button>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/{% if invoice.member.mobile|slice:':1' == '+' %}{{ invoice.member.mobile|slice:'1:' }}{% else %}91{{ invoice.member.mobile }}{% endif %}?text={{ share_url|urlencode:'' }}">Open in WhatsApp</a></div>
+</section>
+<section class="glass"><h3>Preview</h3>
+  <nav class="tabs">{% for key, label in templates %}<button type="button" data-template="{{ key }}" {% if key == gym.invoice_template %}class="on"{% endif %}>{{ label }}</button>{% endfor %}</nav>
+  <div class="preview-frame"><iframe id="preview" src="{% url 'invoice_print' invoice.pk %}" data-base="{% url 'invoice_print' invoice.pk %}" title="Invoice preview"></iframe></div>
+</section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/invoices.js' %}"></script>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "public_base.html" %}
+{% block bg %}login{% endblock %}
+{% load static %}
+{% block title %}Member pass{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/checkin.css' %}">{% endblock %}
+{% block content %}
+<section class="glass kiosk"><h1>{{ gym.title }}</h1><p>This is a private member pass. Show it to reception, who will scan it for you.</p>
+  <p class="muted">No attendance has been recorded.</p></section>
+{% endblock %}

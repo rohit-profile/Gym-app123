@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block bg %}boxing{% endblock %}
+{% load static %}
+{% block title %}WhatsApp{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/whatsapp.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>WhatsApp</h1><div class="btn-row">
+  <form method="post" action="{% url 'whatsapp_action' 'test' %}">{% csrf_token %}<button class="btn">Test connection</button></form>
+  <form method="post" action="{% url 'whatsapp_action' 'run' %}">{% csrf_token %}<button class="btn btn-gold">Run reminders now</button></form>
+  <form method="post" action="{% url 'whatsapp_action' 'retry-all' %}">{% csrf_token %}<button class="btn">Retry all failed</button></form></div></div>
+{% if not status.configured %}<p class="alert alert-error glass">Automatic sending is off (add {{ status.missing|join:", " }} in Settings). Until then, use the green WhatsApp buttons on the member page. <a href="{% url 'settings' %}?tab=integrations#whatsapp">Settings kholo</a></p>
+{% else %}<p class="alert glass">Credentials are present. Use “Test connection” to verify them. Last message accepted: {{ status.last_sent.sent_at|date:"d M, h:i A"|default:"never" }}</p>{% endif %}
+<div class="stat-grid"><div class="stat orange"><span>Queued</span><b>{{ counts.queued|default:0 }}</b></div><div class="stat"><span>Sent</span><b>{{ counts.sent|default:0 }}</b></div><div class="stat green"><span>Delivered</span><b>{{ counts.delivered|default:0 }}</b></div><div class="stat green"><span>Read</span><b>{{ counts.read|default:0 }}</b></div><div class="stat red"><span>Failed</span><b>{{ counts.failed|default:0 }}</b></div></div>
+<details class="glass"><summary>Templates and enable / disable</summary>
+  <p class="muted">Template names must exactly match templates approved in Meta Business Manager. The master switch is in Settings → Reminders.</p>
+  <form method="post">{% csrf_token %}{{ formset.management_form }}
+    {% for f in formset %}<div class="template-row">{{ f.id }}<b>{{ f.instance.get_kind_display }}</b>{{ f.template_name }}{{ f.language }}<label>{{ f.enabled }} Enabled</label></div>{% endfor %}
+    <button class="btn btn-gold">Save</button></form></details>
+<form class="glass filters"><input name="q" value="{{ request.GET.q }}" placeholder="Member or number"><select name="status"><option value="">All statuses</option>{% for key, label in statuses %}<option value="{{ key }}" {% if request.GET.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="glass table-wrap"><table class="cards-sm"><thead><tr><th>Created</th><th>Member</th><th>Type</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for m in page %}<tr><td data-label="Created">{{ m.created_at|date:"d M, h:i A" }}</td><td data-label="Member">{{ m.member.full_name }}<small class="muted"> +{{ m.to }}</small></td><td data-label="Type">{{ m.get_kind_display }}</td><td data-label="Message" class="message"><details><summary>Preview</summary><pre>{{ m.preview }}</pre></details>{% if m.error %}<small class="error">{{ m.error }}</small>{% endif %}</td><td data-label="Status">{% badge m.status %}</td><td>{% if m.status == "failed" %}<form method="post" action="{% url 'whatsapp_retry' m.pk %}">{% csrf_token %}<button class="btn btn-sm">Retry</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">No messages yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block bg %}boxing{% endblock %}
+{% load static %}
+{% block title %}Staff{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/staff.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Staff</h1></div>
+<div class="staff-grid">{% for s in staff_list %}<article class="glass staff-card"><span class="avatar">{{ s.name|slice:":1"|upper }}</span><div><h3>{{ s.name }}</h3><p class="muted">{{ s.staff_id }} · {{ s.get_role_display }}</p><p>{{ s.mobile }} · {{ s.salary|inr }}</p><p>{% badge s.status %} <small class="muted">{% if s.user %}login: {{ s.user.username }}{% else %}no login{% endif %}</small></p><a class="btn btn-sm" href="{% url 'staff_edit' s.pk %}">Edit</a></div></article>{% empty %}<p class="empty">No staff records yet.</p>{% endfor %}</div>
+<section class="glass"><h3>{% if editing %}Edit {{ editing.name }}{% else %}Add staff member{% endif %}</h3>
+  <form method="post" autocomplete="off">{% csrf_token %}{% include "components/fields.html" %}<div class="btn-row"><button class="btn btn-gold">Save</button>{% if editing %}<a class="btn" href="{% url 'staff' %}">Cancel</a>{% endif %}</div></form></section>
+{% endblock %}

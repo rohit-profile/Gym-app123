@@ -1,0 +1,15 @@
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:14px;margin-top:22px}
+.chart{margin:0;min-width:0}
+.chart>div{position:relative;height:230px}
+.recent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.recent-grid .glass{margin:0}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.feed li:last-child{border:0}
+.feed small{grid-column:1/-1;color:var(--muted)}
+.feed .empty{display:block}
+@media (max-width:760px){.chart-grid,.recent-grid{grid-template-columns:1fr}}
+.todo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:8px}
+.todo-grid .glass{margin:0}.todo-grid h3{display:flex;gap:8px;align-items:center}
+.feed li>span{display:flex;flex-direction:column;min-width:0}.feed li>.btn{align-self:center}
+@media (max-width:760px){.todo-grid{grid-template-columns:1fr}}

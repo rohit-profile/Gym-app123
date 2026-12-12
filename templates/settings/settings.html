@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block bg %}rack{% endblock %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/settings.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Settings</h1></div>
+<nav class="tabs">
+  {% for key, label in tabs %}<a href="?tab={{ key }}" {% if tab == key %}class="on"{% endif %}>{{ label }}</a>{% endfor %}
+  <a href="?tab=integrations" {% if tab == 'integrations' %}class="on"{% endif %}>Integrations</a>
+  <a href="?tab=permissions" {% if tab == 'permissions' %}class="on"{% endif %}>Staff permissions</a>
+  <a href="?tab=activity" {% if tab == 'activity' %}class="on"{% endif %}>Activity logs</a>
+  <a href="?tab=more" {% if tab == 'more' %}class="on"{% endif %}>Backup &amp; more</a>
+</nav>
+{% if form %}
+  {% if tab == "profile" %}<section class="glass brand-preview"><p class="muted">Branding preview</p>
+    <div class="brand-row">{% if current.logo %}<img src="{{ current.logo.url }}" alt="Logo">{% else %}<span class="monogram">{{ current.name|slice:":1"|upper }}</span>{% endif %}<div><h2 id="preview-name">{{ current.title }}</h2><p>{{ current.address }}</p><p class="muted">{{ current.phone }} {{ current.email }}</p></div>
+    {% if current.signature %}<figure><img src="{{ current.signature.url }}" alt=""><figcaption>Signature</figcaption></figure>{% endif %}{% if current.stamp %}<figure><img src="{{ current.stamp.url }}" alt=""><figcaption>Stamp</figcaption></figure>{% endif %}</div></section>{% endif %}
+  <section class="glass"><form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "components/fields.html" %}<button class="btn btn-gold">Save changes</button></form></section>
+{% elif tab == "integrations" %}
+  <section class="glass" id="whatsapp">
+    <h3>WhatsApp {% if whatsapp_status.configured %}{% badge "paid" "Automatic messages ON" %}{% else %}{% badge "pending" "Click-to-chat works" %}{% endif %}</h3>
+    <p class="muted"><b>It already works without any setup:</b> press the green WhatsApp button on the dashboard, Fees pending or a member page and WhatsApp opens with a ready message. The fields below are only for <b>automatic</b> sending.</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="which" value="whatsapp">
+      {{ wa_form.non_field_errors }}
+      <div class="form-grid">
+        {% for f in wa_form %}<div class="field {% if f.errors %}has-error{% endif %}">{{ f.label_tag }}{{ f }}{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>{% endfor %}
+      </div>
+      <details class="how"><summary>How to turn on automatic messages (about 5 minutes)</summary>
+        <ol>
+          <li>Create an app at <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com</a> and add <b>WhatsApp</b>.</li>
+          <li>Under <b>WhatsApp &rarr; API Setup</b> copy the <b>Phone number ID</b> and the <b>Access token</b> and paste them above.</li>
+          <li>Press <b>Save and test</b>. A green message means it is connected.</li>
+          <li>Reminder messages must be created as <b>templates</b> in Meta and approved before they are sent (steps in <code>docs/INTEGRATIONS.md</code>). Until then only click-to-chat is used.</li>
+          <li>Optional, for delivered/read status: in Meta &rarr; Webhooks enter<br>Callback URL <code>{{ webhook_url }}</code><br>Verify token <code>{{ c.wa_verify_token }}</code><br>and fill the App secret above.</li>
+        </ol>
+      </details>
+      <div class="btn-row"><button class="btn btn-gold" name="test" value="1">Save and test</button><button class="btn">Save only</button>
+        {% if whatsapp_status.configured %}<button class="btn btn-danger" name="disconnect" value="1" data-confirm="Turn off automatic WhatsApp messages?">Disconnect</button>{% endif %}</div>
+    </form>
+  </section>
+
+  <section class="glass" id="google">
+    <h3>Google Sheet {% if sheets_status.configured %}{% badge "paid" "Connected" %}{% else %}{% badge "pending" "Not connected" %}{% endif %}</h3>
+    <p class="muted">All your data is copied automatically into a Google Sheet (13 tabs). This app stays the master record; the sheet is a copy.</p>
+    <ol class="steps">
+      <li><b>Create a blank Google Sheet</b> (sheets.google.com) and paste its <b>link</b> below.</li>
+      <li>In the sheet open <b>Extensions &rarr; Apps Script</b>. Delete the existing code, <b>paste the code below</b> and press Save (disk icon).
+        <details class="how"><summary>Show the script</summary>
+          <pre id="gs-code" class="code">{{ script_code }}</pre>
+          <button type="button" class="btn btn-sm" data-copy="#gs-code">Copy script</button></details></li>
+      <li><b>Deploy &rarr; New deployment &rarr; Web app</b>. Choose <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then Deploy. If Google asks for permission press <i>Allow</i> (Advanced &rarr; Go to project).</li>
+      <li>Copy the <b>Web app URL</b> (it ends with <code>/exec</code>), paste it below and press <b>Save and test</b>.</li>
+    </ol>
+    <form method="post">{% csrf_token %}<input type="hidden" name="which" value="google">
+      {{ g_form.non_field_errors }}
+      <div class="form-grid">
+        {% for f in g_form %}{% if f.name != "google_service_account" %}<div class="field {% if f.errors %}has-error{% endif %}">{{ f.label_tag }}{{ f }}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>{% endif %}{% endfor %}
+      </div>
+      <details class="how"><summary>Advanced: connect with a service account instead</summary>
+        <div class="field">{{ g_form.google_service_account.label_tag }}{{ g_form.google_service_account }}
+          <small>The full text of the Google Cloud JSON key. Share the sheet with the key's email as Editor. Most people do not need this.</small>
+          {% for e in g_form.google_service_account.errors %}<small class="error">{{ e }}</small>{% endfor %}</div></details>
+      <div class="btn-row"><button class="btn btn-gold" name="test" value="1">Save and test</button><button class="btn">Save only</button>
+        {% if sheets_status.configured %}{% if c.sheet_url %}<a class="btn" href="{{ c.sheet_url }}" target="_blank" rel="noopener">Open sheet</a>{% endif %}<a class="btn" href="{% url 'sheets' %}">Sync status</a>
+        <button class="btn btn-danger" name="disconnect" value="1" data-confirm="Stop syncing to Google Sheet?">Disconnect</button>{% endif %}</div>
+    </form>
+  </section>
+  <p class="muted">Saved keys are never shown again. They stay only in this server's database.</p>
+{% elif tab == "permissions" %}
+  <section class="glass table-wrap"><p class="muted">Super Admin can do everything. Assign roles on the Staff page.</p><table><thead><tr><th>Permission</th><th>Gym Manager</th><th>Receptionist</th><th>Trainer</th></tr></thead><tbody>
+    {% for perm, flags in matrix %}<tr><td>{{ perm }}</td>{% for flag in flags %}<td>{% if flag %}<span class="neon">✓</span>{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></section>
+{% elif tab == "activity" %}
+  <section class="glass table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody>
+    {% for a in page %}<tr><td>{{ a.created_at|date:"d M Y, h:i A" }}</td><td>{{ a.user.username|default:"system" }}</td><td>{{ a.action }}</td><td>{{ a.target }}</td><td>{{ a.details }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No activity yet.</td></tr>{% endfor %}</tbody></table></section>
+  {% include "components/pager.html" %}
+{% else %}
+  <section class="glass"><h3>Data backup</h3><p>Downloads every record and uploaded image as one zip. It contains personal data, so keep it somewhere private.</p>
+    {% if can.backup_manage %}<form method="post" action="{% url 'backup' %}">{% csrf_token %}<button class="btn btn-gold">{% icon "download" %} Download backup</button></form>{% else %}<p class="muted">Only a Super Admin can download backups.</p>{% endif %}</section>
+  <section class="glass"><h3>Region</h3><p>Currency: INR ₹ · Timezone: Asia/Kolkata</p></section>
+  <section class="glass"><h3>Related settings</h3><div class="btn-row"><a class="btn" href="{% url 'gym_qr' %}">QR code settings</a><a class="btn" href="{% url 'plans' %}">Membership plans</a><a class="btn" href="{% url 'password_change' %}">Change password</a>{% if request.user.is_staff %}<a class="btn" href="/django-admin/">Django admin</a>{% endif %}</div></section>
+{% endif %}
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/settings.js' %}"></script>{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block bg %}members{% endblock %}
+{% load static %}
+{% block title %}{% if member %}Edit member{% else %}Add member{% endif %}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/add_member.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if member %}Edit {{ member.full_name }}{% else %}New member{% endif %}</h1></div>
+<form method="post" enctype="multipart/form-data" class="member-form" data-once>
+  {% csrf_token %}
+  <section class="glass">
+    <h3>Personal and contact details</h3>
+    <div class="photo-preview"><img id="photo-preview" alt="" {% if member.photo %}src="{{ member.photo.url }}"{% else %}hidden{% endif %}></div>
+    {% include "components/fields.html" %}
+  </section>
+  {% if sub_form %}<section class="glass">
+    <h3>Membership and payment</h3>
+    <p class="muted">Dates, invoice and totals are calculated when you save. Nothing is marked paid unless you enter an amount received.</p>
+    {% include "components/fields.html" with form=sub_form %}
+  </section>{% endif %}
+  <div class="btn-row"><button class="btn btn-gold">{% if member %}Save changes{% else %}Register member{% endif %}</button>
+    <a class="btn" href="{% if member %}{% url 'member_detail' member.pk %}{% else %}{% url 'members' %}{% endif %}">Cancel</a></div>
+</form>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/members.js' %}"></script>{% endblock %}

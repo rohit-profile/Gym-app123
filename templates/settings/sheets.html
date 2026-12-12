@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block bg %}rack{% endblock %}
+{% load static %}
+{% block title %}Google Sheets{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/settings.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Google Sheets sync</h1><div class="btn-row">
+  <form method="post" action="{% url 'sheets_action' 'test' %}">{% csrf_token %}<button class="btn">Test connection</button></form>
+  <form method="post" action="{% url 'sheets_action' 'sync' %}">{% csrf_token %}<button class="btn btn-gold">Sync now</button></form>
+  <form method="post" action="{% url 'sheets_action' 'retry' %}">{% csrf_token %}<button class="btn">Retry failed</button></form>
+  <form method="post" action="{% url 'sheets_action' 'full' %}" data-confirm="Re-send every record?">{% csrf_token %}<button class="btn">Full re-sync</button></form></div></div>
+{% if not status.configured %}<p class="alert alert-error glass">Google Sheet is not connected yet. <a href="{% url 'settings' %}?tab=integrations#google">Settings > Integrations</a> to connect it. Meanwhile changes wait safely in the queue.</p>{% endif %}
+<div class="stat-grid"><div class="stat orange"><span>Waiting</span><b>{{ status.pending }}</b></div><div class="stat green"><span>Synced</span><b>{{ status.done }}</b></div><div class="stat red"><span>Failed</span><b>{{ status.failed }}</b></div></div>
+<p class="muted">Last successful sync: {{ status.last_success|date:"d M Y, h:i A"|default:"never" }}</p>
+{% if status.last_error %}<p class="alert alert-error glass">Last error: {{ status.last_error }}</p>{% endif %}
+<div class="glass table-wrap"><h3>Waiting and failed records</h3><table><thead><tr><th>Tab</th><th>Record</th><th>Status</th><th>Attempts</th><th>Error</th></tr></thead><tbody>
+  {% for j in page %}<tr><td>{{ j.tab }}</td><td>{{ j.key }}</td><td>{% badge j.status %}</td><td>{{ j.attempts }}</td><td><small>{{ j.error }}</small></td></tr>{% empty %}<tr><td colspan="5" class="empty">Everything is synced.</td></tr>{% endfor %}</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

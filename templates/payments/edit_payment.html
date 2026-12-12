@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Edit payment{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/payments.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ payment.receipt_number }}</h1><p class="muted">{{ payment.member.full_name }} · {{ payment.invoice.invoice_number }}</p></div><a class="btn" href="{% url 'payments' %}">Back</a></div>
+{% if not payment.is_void %}<section class="glass narrow"><h3>Correct this payment</h3>
+  <form method="post">{% csrf_token %}{% include "components/fields.html" %}<button class="btn btn-gold">Save correction</button></form></section>
+<section class="glass narrow"><h3>Void this payment</h3><p class="muted">The record is kept, and the invoice balance is restored.</p>
+  <form method="post" class="filters" data-confirm="Void this payment?">{% csrf_token %}<input name="reason" placeholder="Reason" required><button class="btn btn-danger" name="void" value="1">Void payment</button></form></section>
+{% else %}<p class="alert alert-error glass">This payment is void.</p>{% endif %}
+<section class="glass table-wrap"><h3>Audit history</h3><table><thead><tr><th>When</th><th>By</th><th>Reason</th><th>Before</th><th>After</th></tr></thead><tbody>
+  {% for a in audits %}<tr><td>{{ a.created_at|date:"d M Y, h:i A" }}</td><td>{{ a.changed_by.username }}</td><td>{{ a.reason }}</td><td><small>{% for k, v in a.before.items %}{{ k }}: {{ v }}<br>{% endfor %}</small></td><td><small>{% for k, v in a.after.items %}{{ k }}: {{ v }}<br>{% endfor %}</small></td></tr>{% empty %}<tr><td colspan="5" class="empty">Never changed.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}
+{% block page_js %}<script src="{% static 'js/payments.js' %}"></script>{% endblock %}

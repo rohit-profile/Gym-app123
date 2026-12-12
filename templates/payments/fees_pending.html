@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block bg %}fees{% endblock %}
+{% load static %}
+{% block title %}Fees pending{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/fees_pending.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Fees pending</h1><p class="total-pill due">{{ total|inr }} outstanding</p></div>
+{% include "payments/tabs.html" %}
+<p class="legend">{% badge "due_soon" "Due soon" %} {% badge "pending" "Overdue" %} {% badge "expired" "Membership expired" %}</p>
+<form class="glass filters"><input name="q" value="{{ request.GET.q }}" placeholder="Search member or invoice">
+  <label>Due from <input type="date" name="from" value="{{ request.GET.from }}"></label><label>To <input type="date" name="to" value="{{ request.GET.to }}"></label><button class="btn">Filter</button></form>
+<div class="glass table-wrap"><table class="cards-sm">
+  <thead><tr><th>Member name</th><th>Member ID</th><th>Mobile</th><th>Pending</th><th>Due date</th><th>Days overdue</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for i in page %}<tr class="row-{{ i.fee_state }}"><td data-label="Name">{{ i.member.full_name }}</td><td data-label="Member ID">{{ i.member.member_id }}</td><td data-label="Mobile">{{ i.member.mobile }}</td><td data-label="Pending">{{ i.pending_amount|inr }}</td><td data-label="Due date">{{ i.due_date|date:"d M Y" }}</td><td data-label="Overdue">{{ i.days_overdue }}</td><td data-label="Status">{% badge i.fee_state %} {% if i.status == "partial" %}{% badge "partial" %}{% endif %}</td>
+    <td>{% if can.payments_record %}<a class="btn btn-sm btn-gold" href="{% url 'record_payment' %}?invoice={{ i.pk }}">Collect</a>{% endif %} <a class="btn btn-sm btn-neon" title="WhatsApp reminder" href="{% wa_link i.member 'pending' amount=i.pending_amount invoice=i.invoice_number %}" target="_blank" rel="noopener">{% icon "chat" %}</a></td></tr>
+  {% empty %}<tr><td colspan="8" class="empty">Nothing is pending. 🎉</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "components/pager.html" %}
+{% endblock %}

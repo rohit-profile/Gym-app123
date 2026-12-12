@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block bg %}rings{% endblock %}
+{% load static %}
+{% block title %}Entrance QR{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/attendance.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head no-print"><h1>Gym entrance QR</h1></div>
+{% if local_only %}<p class="alert alert-error glass no-print">SITE_URL is set to this computer only, so phones cannot open this QR yet. Set SITE_URL in .env to your server's address.</p>{% endif %}
+<section class="poster">
+  {% if gym.logo %}<img class="poster-logo" src="{{ gym.logo.url }}" alt="">{% endif %}
+  <h2>{{ gym.title }}</h2><p>Scan to check in</p>
+  <img class="poster-qr" src="{% url 'gym_qr_png' %}?v={{ gym.gym_qr_token|slice:':6' }}" alt="Entrance QR code">
+  <p>Enter your Member ID · Scan again to check out</p>
+</section>
+<div class="btn-row center no-print">
+  <a class="btn btn-gold" href="{% url 'gym_qr_png' %}?download=1">{% icon "download" %} Download QR</a>
+  <button type="button" class="btn" data-print>{% icon "print" %} Print QR</button>
+  <button type="button" class="btn" data-fullscreen=".poster">{% icon "eye" %} Display full screen</button>
+  <form method="post" data-confirm="Generate a new QR? The printed one stops working.">{% csrf_token %}<button class="btn btn-danger">{% icon "refresh" %} Regenerate</button></form>
+</div>
+<p class="center muted no-print qr-url"><small>{{ url }}</small></p>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "public_base.html" %}
+{% block bg %}login{% endblock %}
+{% load static %}
+{% block title %}Check out{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/checkout.css' %}">{% endblock %}
+{% block content %}
+<section class="glass kiosk">
+{% if visit %}
+  <div class="success-ring" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg></div>
+  <h1>CHECKED OUT SUCCESSFULLY!</h1>
+  <dl class="pairs">
+    <dt>Member name</dt><dd>{{ member.full_name }}</dd><dt>Member ID</dt><dd>{{ member.member_id }}</dd>
+    <dt>Check-in time</dt><dd>{{ visit.check_in|date:"h:i A" }}</dd><dt>Check-out time</dt><dd>{{ visit.check_out|date:"h:i A" }}</dd><dt>Total duration</dt><dd>{{ visit.duration_minutes|duration }}</dd><dt>Status</dt><dd>{% badge "checked_out" "CHECKED OUT" %}</dd>
+  </dl>
+  <a class="btn" href="{% url 'kiosk' token %}">Done</a>
+{% else %}
+  <p class="eyebrow">WELCOME TO {{ gym.title|upper }}</p>
+  <h1>Enter your Member ID to check out</h1>
+  {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+  {% if offer_checkout %}<p><a class="btn btn-gold" href="{% url 'kiosk_checkout' token %}">Go to check out</a></p>{% endif %}
+  <form method="post" data-once>{% csrf_token %}
+    <input name="member_id" class="big-input" placeholder="Enter Member ID" autocapitalize="characters" autocomplete="off" required autofocus aria-label="Member ID">
+    {% if need_digits %}<input name="digits" class="big-input" placeholder="Last 4 digits of mobile" inputmode="numeric" maxlength="4" required aria-label="Last 4 digits of mobile">{% endif %}
+    <button class="btn btn-gold btn-xl btn-block">CHECK OUT</button>
+  </form>
+  <p><a href="{% url 'kiosk' token %}">Arriving? Check in here</a></p>
+{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.plan{margin:0;border-top:2px solid var(--gold)}
+.plan.off{opacity:.55}
+.plan .price{font-size:1.7rem;font-weight:800;margin:0;color:var(--gold)}
+.plan ul{padding-left:18px;color:var(--silver);font-size:.85rem}
+.sub-card header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sub-actions{display:flex;flex-wrap:wrap;gap:12px}
+.sub-actions form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sub-actions input{width:130px;min-height:34px;padding:5px 9px}
+.timeline{list-style:none;padding:0 0 0 14px;margin:0;border-left:1px solid var(--gold-2)}
+.timeline li{padding:6px 0}.timeline small{display:block;color:var(--muted)}

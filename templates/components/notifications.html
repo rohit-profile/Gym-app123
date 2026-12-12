@@ -1,0 +1,3 @@
+{% if messages %}<div class="toasts" aria-live="polite">
+  {% for message in messages %}<div class="toast toast-{{ message.tags }}">{% if message.tags == 'error' %}{% icon "alert" %}{% else %}{% icon "check" %}{% endif %}<span>{{ message }}</span><button type="button" data-dismiss aria-label="Close">×</button></div>{% endfor %}
+</div>{% endif %}

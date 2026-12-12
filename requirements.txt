@@ -1,0 +1,14 @@
+Django>=5.2,<7
+celery>=5.4,<6
+redis>=5,<9
+psycopg[binary]>=3.2
+qrcode[pil]>=8,<9
+Pillow>=10
+reportlab>=4.2
+openpyxl>=3.1
+google-auth>=2.30
+requests>=2.32
+python-dateutil>=2.9
+whitenoise>=6.7
+gunicorn>=22; platform_system != "Windows"
+waitress>=3; platform_system == "Windows"

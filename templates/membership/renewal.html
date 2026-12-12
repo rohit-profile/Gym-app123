@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block bg %}plans{% endblock %}
+{% load static %}
+{% block title %}Renewal{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/membership.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ member.full_name }}</h1><p class="muted">{{ member.member_id }} · expiry {{ member.expiry_date|date:"d M Y"|default:"-" }}</p></div><a class="btn" href="{% url 'member_detail' member.pk %}">Back to profile</a></div>
+<section class="glass"><h3>{% if current %}Renew membership{% else %}New subscription{% endif %}</h3>
+  <p class="muted">A new subscription and invoice are created. Earlier ones are kept.</p>
+  <form method="post" data-once>{% csrf_token %}{% include "components/fields.html" %}<button class="btn btn-gold">Create subscription and invoice</button></form>
+</section>
+{% for s in subscriptions %}
+<section class="glass sub-card">
+  <header><div><h3>{{ s.plan_name }} <small class="muted">{{ s.subscription_id }}</small></h3><p>{{ s.start_date|date:"d M Y" }} → {{ s.end_date|date:"d M Y" }}</p></div>{% badge s.state %}</header>
+  {% if s.status != "cancelled" %}<div class="sub-actions">
+    {% if s.state != "expired" or forloop.first %}<form method="post" action="{% url 'subscription_action' s.pk 'extend' %}">{% csrf_token %}<input type="number" name="days" min="1" max="365" placeholder="Days" required><input name="reason" placeholder="Reason" required><button class="btn btn-sm">Extend</button></form>{% endif %}
+    {% if s.state == "active" %}<form method="post" action="{% url 'subscription_action' s.pk 'freeze' %}">{% csrf_token %}<input name="reason" placeholder="Reason" required><button class="btn btn-sm">Freeze</button></form>{% endif %}
+    {% if s.status == "frozen" %}<form method="post" action="{% url 'subscription_action' s.pk 'unfreeze' %}">{% csrf_token %}<button class="btn btn-sm btn-gold">Unfreeze</button></form>{% endif %}
+    {% if s.state != "expired" %}<form method="post" action="{% url 'subscription_action' s.pk 'cancel' %}" data-confirm="Cancel this membership?">{% csrf_token %}<input name="reason" placeholder="Reason" required><button class="btn btn-sm btn-danger">Cancel membership</button></form>{% endif %}
+  </div>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

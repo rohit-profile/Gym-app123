@@ -1,0 +1,27 @@
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}">
+    {% if gym.logo %}<img src="{{ gym.logo.url }}" alt="">{% else %}<span class="monogram">{{ gym.name|slice:":1"|upper }}</span>{% endif %}
+    <span class="brand-name">{{ gym.title }}</span>
+  </a>
+  <nav>
+    {% with p=request.path %}
+    <a href="{% url 'dashboard' %}" title="Dashboard" {% if p == '/' %}class="on"{% endif %}>{% icon "home" %}<span>Dashboard</span></a>
+    {% if can.members_view %}<a href="{% url 'members' %}" title="Members" {% if '/members/' in p %}class="on"{% endif %}>{% icon "users" %}<span>Members</span></a>{% endif %}
+    {% if can.membership_manage %}<a href="{% url 'membership' %}" title="Membership" {% if '/membership/' in p %}class="on"{% endif %}>{% icon "plan" %}<span>Membership</span></a>{% endif %}
+    {% if can.payments_view %}<a href="{% url 'payments' %}" title="Payments" {% if '/payments/' in p %}class="on"{% endif %}>{% icon "wallet" %}<span>Payments</span></a>
+    <a href="{% url 'fees_paid' %}" title="Fees paid" class="sub">{% icon "check" %}<span>Fees paid</span></a>
+    <a href="{% url 'fees_pending' %}" title="Fees pending" class="sub">{% icon "alert" %}<span>Fees pending</span></a>{% endif %}
+    {% if can.attendance_view %}<a href="{% url 'attendance' %}" title="Attendance" {% if p == '/attendance/' %}class="on"{% endif %}>{% icon "clock" %}<span>Attendance</span></a>{% endif %}
+    {% if can.attendance_scan %}<a href="{% url 'scanner' %}" title="QR scanner" {% if 'scanner' in p %}class="on"{% endif %}>{% icon "scan" %}<span>QR scanner</span></a>{% endif %}
+    {% if can.qr_manage %}<a href="{% url 'gym_qr' %}" title="Entrance QR" {% if 'gym-qr' in p %}class="on"{% endif %}>{% icon "qr" %}<span>Entrance QR</span></a>{% endif %}
+    {% if can.invoices_view %}<a href="{% url 'invoices' %}" title="Invoices" {% if '/invoices/' in p %}class="on"{% endif %}>{% icon "invoice" %}<span>Invoices</span></a>{% endif %}
+    {% if can.whatsapp_manage %}<a href="{% url 'whatsapp' %}" title="WhatsApp" {% if '/whatsapp/' in p %}class="on"{% endif %}>{% icon "chat" %}<span>WhatsApp</span></a>{% endif %}
+    {% if can.expenses_manage %}<a href="{% url 'expenses' %}" title="Expenses" {% if '/expenses/' in p %}class="on"{% endif %}>{% icon "expense" %}<span>Expenses</span></a>{% endif %}
+    {% if can.reports_view %}<a href="{% url 'reports' %}" title="Reports" {% if '/reports/' in p %}class="on"{% endif %}>{% icon "report" %}<span>Reports</span></a>{% endif %}
+    {% if can.staff_manage %}<a href="{% url 'staff' %}" title="Staff" {% if '/staff/' in p %}class="on"{% endif %}>{% icon "staff" %}<span>Staff</span></a>{% endif %}
+    {% if can.sheets_manage %}<a href="{% url 'sheets' %}" title="Google Sheets" {% if '/sheets/' in p %}class="on"{% endif %}>{% icon "sheet" %}<span>Google Sheets</span></a>{% endif %}
+    {% if can.settings_manage %}<a href="{% url 'settings' %}" title="Settings" {% if '/settings/' in p %}class="on"{% endif %}>{% icon "settings" %}<span>Settings</span></a>{% endif %}
+    <a href="{% url 'guide' %}" title="Help / Guide" {% if '/help/' in p %}class="on"{% endif %}>{% icon "help" %}<span>Help / Guide</span></a>
+    {% endwith %}
+  </nav>
+</aside>

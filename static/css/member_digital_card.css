@@ -1,0 +1,7 @@
+.card-stage{text-align:center}
+.member-card{width:min(506px,100%);border-radius:20px;box-shadow:0 30px 60px -30px var(--gold);margin:6px 0 18px;transition:transform .35s}
+.member-card:hover{transform:perspective(900px) rotateX(3deg) translateY(-4px)}
+@media print{
+  .card-stage h1{display:none}
+  .member-card{width:85.6mm;height:54mm;border-radius:3mm;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

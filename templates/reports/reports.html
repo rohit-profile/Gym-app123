@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block bg %}rack{% endblock %}
+{% load static %}
+{% block title %}Reports{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/reports.css' %}">{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1><div class="btn-row">{% url 'reports' as base %}{% include "components/export_buttons.html" %}</div></div>
+<nav class="tabs report-tabs">{% for key, label in reports %}<a href="?report={{ key }}" {% if key == slug %}class="on"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<form class="glass filters"><input type="hidden" name="report" value="{{ slug }}">{{ form.non_field_errors }}{% for field in form %}<label>{{ field.label }} {{ field }}</label>{% endfor %}<button class="btn">Apply</button></form>
+<div class="summary">{% for label, value in summary %}<span class="total-pill">{{ label }}: <b>{{ value }}</b></span>{% endfor %}</div>
+<div class="glass table-wrap"><h3>{{ title }}</h3><table><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in rows %}<tr>{% for c in row %}<td>{{ c }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ columns|length }}" class="empty">No records for this range.</td></tr>{% endfor %}
+</tbody></table>{% if row_count > 300 %}<p class="muted">Showing 300 of {{ row_count }} rows. Exports include all of them.</p>{% endif %}</div>
+{% endblock %}

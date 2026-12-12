@@ -1,0 +1,12 @@
+.brand-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand-row>img,.brand-row .monogram{width:78px;height:78px;object-fit:contain;font-size:38px;border-radius:18px}
+.brand-row h2{font-family:Marcellus,serif;font-weight:400;font-size:1.7rem;text-transform:uppercase;color:var(--gold)}
+.brand-row p{margin:0}
+.brand-row figure{margin:0;text-align:center;font-size:.75rem;color:var(--muted)}
+.brand-row figure img{display:block;height:54px;max-width:130px;object-fit:contain;background:#fff;border-radius:8px;padding:3px}
+
+.how{margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.22)}
+.how summary{cursor:pointer;font-weight:600;color:var(--gold)}
+.how ol{padding-left:20px;margin:10px 0 0}
+.steps{padding-left:20px}.steps li{margin-bottom:10px}
+pre.code{max-height:260px;overflow:auto;background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.78rem;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}

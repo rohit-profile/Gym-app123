@@ -1,0 +1,22 @@
+.content{max-width:960px}
+html{scroll-behavior:smooth}
+.toc ol{columns:2;margin:0;padding-left:22px;line-height:2}
+.step{scroll-margin-top:72px}
+.step h2{display:flex;align-items:center;gap:12px;font-family:Marcellus,Georgia,serif;font-weight:400;font-size:1.4rem}
+.step h2 span{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,#f6dc98,var(--gold-2));color:#191407;font:800 1rem Manrope,system-ui,sans-serif;flex:none}
+.step h3{margin-top:18px;color:var(--gold)}
+.step li{margin-bottom:7px}
+.step b{color:#ffe6a8}
+.step img{display:block;max-width:100%;height:auto;margin:12px auto;border-radius:12px;border:1px solid var(--line)}
+.phones{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.phones img{width:240px;margin:0}
+.note{border-left:3px solid var(--orange);padding:8px 12px;background:rgba(255,171,69,.09);border-radius:0 10px 10px 0}
+pre{background:rgba(0,0,0,.45);padding:11px 14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0;color:var(--silver)}
+@media (max-width:600px){.toc ol{columns:1}}
+@media print{
+  .step b,.step h3,dd,.muted,a{color:#000}
+  .step h2{break-after:avoid}.step h3{break-after:avoid}.step img,li,.phones,.note{break-inside:avoid}
+  .step img{max-width:78%;border-color:#bbb}.phones img{width:48mm}
+  pre,code{background:#eee;color:#000}.note{background:#fff4e0}
+}

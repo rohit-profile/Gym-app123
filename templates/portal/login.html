@@ -1,0 +1,18 @@
+{% extends "public_base.html" %}
+{% block bg %}login{% endblock %}
+{% load static %}
+{% block title %}Member sign in{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'css/login.css' %}">{% endblock %}
+{% block content %}
+<section class="glass login-card">
+  <h1>Welcome to {{ gym.title }}</h1><p class="muted">Member sign in</p>
+  {% if error %}<p class="alert alert-error">{{ error }}</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    <div class="field"><label for="mobile">Registered mobile number</label><input id="mobile" name="mobile" inputmode="numeric" autocomplete="username" placeholder="10 digit number" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn btn-gold btn-block">Open my QR code</button>
+  </form>
+  {% if gym_wa %}<p class="center"><a class="btn btn-neon" href="{{ gym_wa }}" target="_blank" rel="noopener">{% icon "chat" %} WhatsApp the gym</a></p>{% endif %}
+  <p class="muted center">No password yet, or forgot it? Ask reception for a new one.</p>
+</section>
+{% endblock %}
