@@ -16,4 +16,4 @@ RUN DJANGO_SECRET_KEY=build-only python manage.py collectstatic --noinput
 
 EXPOSE 10000
 
-CMD ["gunicorn", "config.wsgi:application", "--config", "gunicorn.conf.py"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py setup_gym && python manage.py bootstrap_admin && gunicorn config.wsgi:application --config gunicorn.conf.py"]
